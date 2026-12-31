@@ -620,6 +620,22 @@
         });
         ribbonTrack.appendChild(ribbonClone);
       }
+
+      const calibrateRibbonSpeed = () => {
+        const groupWidth = primaryGroup.getBoundingClientRect().width;
+        if (groupWidth < 100) return;
+        const pxPerSecond = window.matchMedia("(max-width: 720px)").matches ? 58 : 72;
+        const durationSec = Math.max(28, Math.round((groupWidth / pxPerSecond) * 10) / 10);
+        ribbonTrack.style.setProperty("--ribbon-duration", `${durationSec}s`);
+      };
+
+      calibrateRibbonSpeed();
+      window.addEventListener("load", calibrateRibbonSpeed, { once: true });
+      let ribbonResizeTimer = 0;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(ribbonResizeTimer);
+        ribbonResizeTimer = window.setTimeout(calibrateRibbonSpeed, 200);
+      }, { passive: true });
     }
   }
 
@@ -707,6 +723,13 @@
     galleryImages.forEach((img, index) => {
       img.setAttribute("tabindex", "0");
       img.setAttribute("role", "button");
+      const card = img.closest(".ribbon-card");
+      if (card) {
+        card.addEventListener("click", (event) => {
+          if (event.target === img) return;
+          openLightbox(index);
+        });
+      }
       img.addEventListener("click", () => openLightbox(index));
       img.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -717,8 +740,8 @@
     });
 
     if (ribbonClone) {
-      ribbonClone.querySelectorAll("img").forEach((img, index) => {
-        img.addEventListener("click", () => openLightbox(index));
+      ribbonClone.querySelectorAll(".ribbon-card").forEach((card, index) => {
+        card.addEventListener("click", () => openLightbox(index));
       });
     }
 

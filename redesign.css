@@ -2640,10 +2640,10 @@ body.modal-open {
 .photo-ribbon-track {
   display: flex;
   width: max-content;
-  min-height: 295px;
+  min-height: 315px;
   align-items: center;
   will-change: transform;
-  animation: ribbon-marquee 42s linear infinite;
+  animation: ribbon-marquee var(--ribbon-duration, 64s) linear infinite;
 }
 
 .photo-ribbon:hover .photo-ribbon-track,
@@ -2654,8 +2654,8 @@ body.modal-open {
 .photo-ribbon-group {
   display: flex;
   align-items: center;
-  gap: clamp(24px, 3vw, 40px);
-  padding-right: clamp(24px, 3vw, 40px);
+  gap: clamp(22px, 2.8vw, 38px);
+  padding-right: clamp(22px, 2.8vw, 38px);
   flex-shrink: 0;
 }
 
@@ -2696,7 +2696,8 @@ body.modal-open {
 }
 
 .ribbon-card:hover,
-.ribbon-card:focus-visible {
+.ribbon-card:focus-visible,
+.ribbon-card:focus-within {
   z-index: 5;
   transform: translate3d(0, calc(var(--offset-y) - 10px), 0) rotate(0deg) scale(1.05);
   border-color: var(--amber-border);
@@ -2704,34 +2705,54 @@ body.modal-open {
 }
 
 .ribbon-card:hover img,
-.ribbon-card:focus-visible img {
-  transform: scale(1.07);
+.ribbon-card:focus-visible img,
+.ribbon-card:focus-within img {
+  transform: scale(1.06);
   filter: saturate(1.08);
 }
 
-/* Varied organic shapes, vertical offsets, and tilts (-4deg to +4deg) */
+/* 8 varied organic shapes, vertical offsets, and tilts (-4deg to +4deg) */
 .ribbon-card--tall {
   width: 215px;
   height: 295px;
   border-radius: 26px;
   --tilt: -3.2deg;
-  --offset-y: 14px;
+  --offset-y: 16px;
+}
+
+.ribbon-card--tall.ribbon-card--alt {
+  border-radius: 34px 16px 34px 16px;
+  --tilt: 3.1deg;
+  --offset-y: -18px;
 }
 
 .ribbon-card--circle {
-  width: 218px;
-  height: 218px;
+  width: 222px;
+  height: 222px;
   border-radius: 50%;
   --tilt: 0deg;
-  --offset-y: -22px;
+  --offset-y: -24px;
+}
+
+.ribbon-card--circle.ribbon-card--alt {
+  width: 212px;
+  height: 212px;
+  --offset-y: 22px;
 }
 
 .ribbon-card--pill {
-  width: 315px;
+  width: 318px;
   height: 186px;
   border-radius: 999px;
   --tilt: 3.4deg;
   --offset-y: 18px;
+}
+
+.ribbon-card--pill.ribbon-card--alt {
+  width: 306px;
+  height: 182px;
+  --tilt: -2.9deg;
+  --offset-y: -14px;
 }
 
 .ribbon-card--square {
@@ -2739,23 +2760,114 @@ body.modal-open {
   height: 224px;
   border-radius: 28px;
   --tilt: -1.8deg;
-  --offset-y: -14px;
+  --offset-y: -16px;
+}
+
+.ribbon-card--square.ribbon-card--alt {
+  width: 236px;
+  height: 204px;
+  border-radius: 20px 38px 20px 38px;
+  --tilt: 2.4deg;
+  --offset-y: 14px;
 }
 
 .ribbon-card--arch {
   width: 212px;
   height: 284px;
   border-radius: 130px 130px 24px 24px;
-  --tilt: 0deg;
+  --tilt: -1.2deg;
   --offset-y: 10px;
 }
 
+.ribbon-card--arch.ribbon-card--alt {
+  border-radius: 24px 24px 130px 130px;
+  --tilt: 1.9deg;
+  --offset-y: -12px;
+}
+
 .ribbon-card--landscape {
-  width: 286px;
-  height: 204px;
-  border-radius: 32px;
+  width: 288px;
+  height: 202px;
+  border-radius: 30px;
   --tilt: -3.8deg;
-  --offset-y: -16px;
+  --offset-y: -18px;
+}
+
+.ribbon-card--landscape.ribbon-card--alt {
+  width: 296px;
+  height: 196px;
+  border-radius: 18px;
+  --tilt: 3.6deg;
+  --offset-y: 18px;
+}
+
+/* Organic asymmetrical pebble shape */
+.ribbon-card--pebble {
+  width: 232px;
+  height: 268px;
+  border-radius: 56% 44% 48% 52% / 44% 58% 42% 56%;
+  --tilt: 2.8deg;
+  --offset-y: 12px;
+}
+
+.ribbon-card--pebble.ribbon-card--alt {
+  width: 280px;
+  height: 208px;
+  border-radius: 44% 56% 62% 38% / 54% 42% 58% 46%;
+  --tilt: -2.5deg;
+  --offset-y: -14px;
+}
+
+/* Fine archival photographic print / Polaroid frame */
+.ribbon-card--polaroid {
+  width: 226px;
+  height: 292px;
+  padding: 11px 11px 38px;
+  border-radius: 6px;
+  border-color: rgba(20, 32, 27, 0.16);
+  background: #f5f1e8;
+  box-shadow: 0 18px 38px rgba(4, 10, 7, 0.36);
+  --tilt: -2.6deg;
+  --offset-y: -10px;
+}
+
+.ribbon-card--polaroid.ribbon-card--alt {
+  --tilt: 3.5deg;
+  --offset-y: 16px;
+}
+
+[data-theme="light"] .ribbon-card--polaroid {
+  background: #fffdf8;
+  border-color: rgba(15, 34, 26, 0.18);
+  box-shadow: 0 16px 34px rgba(15, 34, 26, 0.14);
+}
+
+.ribbon-card--polaroid img {
+  border-radius: 3px;
+}
+
+.ribbon-card--polaroid:hover img,
+.ribbon-card--polaroid:focus-visible img,
+.ribbon-card--polaroid:focus-within img {
+  transform: scale(1.035);
+}
+
+.polaroid-caption {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 10px;
+  color: rgba(20, 34, 28, 0.72);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
 }
 
 /* Lightbox Overlay (activated by script.js on .photo-ribbon img / [data-lightbox]) */
@@ -3149,10 +3261,18 @@ html.js-reveal-ready [data-reveal].is-visible {
 
   .ribbon-card--tall { width: 170px; height: 230px; }
   .ribbon-card--circle { width: 175px; height: 175px; }
+  .ribbon-card--circle.ribbon-card--alt { width: 168px; height: 168px; }
   .ribbon-card--pill { width: 245px; height: 150px; }
+  .ribbon-card--pill.ribbon-card--alt { width: 238px; height: 146px; }
   .ribbon-card--square { width: 178px; height: 178px; }
+  .ribbon-card--square.ribbon-card--alt { width: 186px; height: 162px; }
   .ribbon-card--arch { width: 168px; height: 224px; }
   .ribbon-card--landscape { width: 226px; height: 162px; }
+  .ribbon-card--landscape.ribbon-card--alt { width: 232px; height: 156px; }
+  .ribbon-card--pebble { width: 182px; height: 210px; }
+  .ribbon-card--pebble.ribbon-card--alt { width: 220px; height: 164px; }
+  .ribbon-card--polaroid { width: 182px; height: 234px; padding: 9px 9px 32px; }
+  .polaroid-caption { left: 9px; right: 9px; bottom: 8px; font-size: 8.5px; }
 
   .lightbox-prev { left: 10px; }
   .lightbox-next { right: 10px; }
@@ -3531,6 +3651,18 @@ html.js-reveal-ready [data-headline-reveal].is-revealed {
 
 .ribbon-card--arch .viewfinder {
   inset: 24px 16px 14px;
+}
+
+.ribbon-card--arch.ribbon-card--alt .viewfinder {
+  inset: 14px 16px 24px;
+}
+
+.ribbon-card--pebble .viewfinder {
+  inset: 26px 24px;
+}
+
+.ribbon-card--polaroid .viewfinder {
+  inset: 22px 22px 48px;
 }
 
 .vf-corner {
