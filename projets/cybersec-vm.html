@@ -5,15 +5,48 @@
     <nav class="breadcrumb" aria-label="Fil d'Ariane"><ol><li><a href="../index.html">Accueil</a></li><li><a href="../competences.html">Compétences</a></li><li><a href="../competences.html#projets">Projets</a></li><li aria-current="page">Création d’une machine Ubuntu</li></ol></nav>
     <a class="back-link" href="../competences.html#projets">← Retour aux projets</a>
   </div>
-  <div class="project-meta"><div><p class="section-kicker">Cybersécurité · 2025</p><h1>Création d’une machine Ubuntu</h1><p>Création d’une machine virtuelle Linux Ubuntu et découverte de son administration.</p></div><div class="meta-list"><div><strong>Service</strong><span>Cybersécurité</span></div><div><strong>Outils</strong><span>VirtualBox, Ubuntu</span></div><div><strong>Réalisé par</strong><span>Timéa D'ambra</span></div><div><strong>Format</strong><span>Rapport de projet</span></div></div></div>
+  <div class="project-meta"><div><p class="section-kicker">Cybersécurité · BTS SIO 1</p><h1>Création d’une machine Ubuntu &amp; TP virus.sh</h1><p>Installation complète d’une machine virtuelle Linux Ubuntu sous VirtualBox, prise en main de l’administration système et étude pratique d’un script malveillant en environnement isolé.</p></div><div class="meta-list"><div><strong>Matière</strong><span>Cybersécurité (M. Bossard)</span></div><div><strong>Outils</strong><span>VirtualBox, Ubuntu, Shell, Nmap</span></div><div><strong>Réalisé par</strong><span>Timéa D'ambra</span></div><div><strong>Livrables</strong><span>2 comptes rendus PDF</span></div></div></div>
   <aside class="project-summary-bar" aria-label="Résumé rapide">
     <span class="project-summary-label">Résumé rapide</span>
-    <span class="project-summary-pill">Service : Cybersécurité</span>
-    <span class="project-summary-pill">Outils : VirtualBox, Ubuntu</span>
-    <span class="project-summary-pill">Système : Linux Ubuntu</span>
-    <span class="project-summary-pill">Format : Rapport de projet · 2025</span>
+    <span class="project-summary-pill">VM : 2 cœurs · 6 Go RAM · 60 Go · Pont</span>
+    <span class="project-summary-pill">Partitions : / (30 Go) · /home (28 Go) · Swap</span>
+    <span class="project-summary-pill">Admin : sudo · auth.log · nmap · apt</span>
+    <span class="project-summary-pill">TP Sécurité : script virus.sh isolé</span>
   </aside>
-  <article class="project-body"><h2>Contexte du projet</h2><p>Dans le cadre du cours de cybersécurité, j’ai appris à créer une machine virtuelle sous Ubuntu et à prendre en main son environnement. Le travail porte sur l’installation, la configuration de la machine et les premières commandes utiles à son administration.</p><p>Ce projet m’a permis de mieux comprendre le fonctionnement d’un système Linux et l’importance d’une configuration propre avant de déployer des services.</p><div class="resource-links"><span class="resource-note">Document source à intégrer dès réception du PDF.</span></div></article>
+  <article class="project-body">
+    <h2>Installation &amp; configuration de la VM Ubuntu</h2>
+    <p>Dans le cadre du cours de cybersécurité en BTS SIO 1, j’ai déployé et documenté pas à pas une machine virtuelle Ubuntu sur Oracle VirtualBox : allocation matérielle (2 cœurs, 6 Go de RAM, 60 Go de disque), accès réseau par pont et partitionnement manuel (<code>/</code> en Ext4 30 Go, <code>/home</code> en Ext4 28 Go et <code>Swap</code> 6 Go) accompagné d’une comparaison des systèmes de fichiers (Ext4, Btrfs, VFAT).</p>
+    <p>La validation porte sur les tests de connectivité réseau (<code>ping 8.8.8.8</code>, <code>ip a</code>, ping d’une machine voisine), la découverte de <code>nmap</code> pour l’analyse des ports et les commandes de mise à jour des paquets (<code>sudo apt upgrade</code>, <code>apt list --upgradable</code>).</p>
+
+    <h2>Administration Linux &amp; TP création/analyse d’un script virus.sh</h2>
+    <p>Un second travail pratique approfondit l’utilisation du terminal Ubuntu (<code>cd</code>, <code>ls</code>, <code>touch</code>, <code>nano</code>, <code>cat</code>, <code>echo</code>), le rôle des répertoires Linux (<code>/bin</code>, <code>/root</code>, <code>/home</code>, <code>/etc</code>, <code>/var</code>, <code>/srv</code>, <code>/tmp</code>, <code>/opt</code>) ainsi que la gestion des utilisateurs et privilèges (<code>sudo</code>, <code>su -</code>) avec analyse des journaux dans <code>/var/log/auth.log</code>.</p>
+    <p>Enfin, l’étude encadrée d’un script <code>virus.sh</code> (création automatisée d’un utilisateur non autorisé) a permis de comprendre concrètement les mécanismes de persistance et l’importance du contrôle des privilèges et des logs.</p>
+
+    <div class="project-docs-grid">
+      <div class="doc-card">
+        <div>
+          <span class="doc-card-tag">PDF · 18 pages</span>
+          <h3>Compte rendu — Installation VM Ubuntu (VirtualBox)</h3>
+          <p>Installation complète, partitionnement manuel, tests réseau et commandes système.</p>
+        </div>
+        <div class="doc-card-actions">
+          <a class="button button-primary" href="../docs/projets/cr-ubuntu.pdf" target="_blank" rel="noopener">Voir le PDF <span>↗</span></a>
+          <a class="doc-action-secondary" href="../docs/projets/cr-ubuntu.pdf" download="Compte-Rendu-Ubuntu-Timea-Dambra.pdf">Télécharger <span>↓</span></a>
+        </div>
+      </div>
+      <div class="doc-card">
+        <div>
+          <span class="doc-card-tag">PDF · 11 pages</span>
+          <h3>TP Cybersécurité — Ubuntu &amp; script virus.sh</h3>
+          <p>Arborescence Linux, privilèges sudo, analyse auth.log et étude du script virus.sh.</p>
+        </div>
+        <div class="doc-card-actions">
+          <a class="button button-primary" href="../docs/projets/tp-virus-ubuntu.pdf" target="_blank" rel="noopener">Voir le PDF <span>↗</span></a>
+          <a class="doc-action-secondary" href="../docs/projets/tp-virus-ubuntu.pdf" download="TP-Virus-Ubuntu-Timea-Dambra.pdf">Télécharger <span>↓</span></a>
+        </div>
+      </div>
+    </div>
+  </article>
   <nav class="project-pager" aria-label="Navigation entre les projets">
     <a class="project-pager-link" href="cybersec.html"><span class="project-pager-dir">← Projet précédent</span><span class="project-pager-title">Les VPN et la cybersécurité</span></a>
     <a class="project-pager-link project-pager-link--next" href="cejm.html"><span class="project-pager-dir">Projet suivant →</span><span class="project-pager-title">Présentation d’une entreprise</span></a>

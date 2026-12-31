@@ -116,8 +116,30 @@
           <p class="section-kicker">Curriculum vitae</p>
           <h3>Mon parcours en détail</h3>
           <p>Retrouvez mes expériences, ma formation et mes compétences dans mon CV.</p>
-          <a class="button button-primary" href="a-propos.html">Découvrir mon parcours <span>↗</span></a>
+          <div class="contact-cv-inline-actions">
+            <a class="button button-primary" href="docs/cv/cv-timea-dambra.pdf" target="_blank" rel="noopener">Voir le CV <span>↗</span></a>
+            <a class="contact-cv-dl" href="docs/cv/cv-timea-dambra.pdf" download="CV-Timea-Dambra.pdf">Télécharger <span>↓</span></a>
+          </div>
+          <a class="text-link contact-cv-about-link" href="a-propos.html">Découvrir mon parcours <span>↗</span></a>
         </article>
+      </div>
+
+      <div id="cv" class="cv-card cv-card--contact">
+        <div class="cv-card-header">
+          <div>
+            <p class="section-kicker">CV · PDF (1 page)</p>
+            <h3>Timéa D’ambra — BTS SIO SISR</h3>
+            <p>Ouvrir directement le CV dans un nouvel onglet, afficher un aperçu intégré ou le télécharger.</p>
+          </div>
+          <div class="cv-card-actions">
+            <a class="button button-primary" href="docs/cv/cv-timea-dambra.pdf" target="_blank" rel="noopener">Voir le CV <span>↗</span></a>
+            <a class="doc-action-secondary" href="docs/cv/cv-timea-dambra.pdf" download="CV-Timea-Dambra.pdf">Télécharger le CV <span>↓</span></a>
+            <button class="doc-action-secondary" type="button" data-cv-preview-toggle="cv-preview-contact" aria-expanded="false" aria-controls="cv-preview-contact">Aperçu intégré</button>
+          </div>
+        </div>
+        <div class="cv-preview-shell" id="cv-preview-contact" hidden>
+          <iframe class="cv-preview-frame" data-src="docs/cv/cv-timea-dambra.pdf#view=FitH" title="Aperçu du CV de Timéa D'ambra" loading="lazy"></iframe>
+        </div>
       </div>
     </section>
   </main>

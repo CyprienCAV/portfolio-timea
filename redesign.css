@@ -4138,6 +4138,456 @@ html.js-reveal-ready [data-headline-reveal].is-revealed {
   margin-top: 32px;
 }
 
+/* --------------------------------------------------------------------------
+   29b. PDF Cards, Competence Actions, Structured FRP Modal & CV Showcase
+   -------------------------------------------------------------------------- */
+.competence-card {
+  padding: 0;
+  min-height: 256px;
+}
+
+.competence-card-open {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 26px 26px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.competence-card-open h3 {
+  margin: auto 0 8px;
+  padding-top: 34px;
+  font-size: 20px;
+}
+
+.competence-card-open p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.card-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 26px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.doc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 220ms var(--ease-spring);
+}
+
+.doc-pill:hover {
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+  color: var(--sage);
+  transform: translateY(-1px);
+}
+
+.doc-pill--dl:hover {
+  border-color: var(--amber-border);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.competence-card:nth-child(4n + 1) .card-doc-actions {
+  border-top-color: rgba(244, 241, 234, 0.14);
+}
+
+.competence-card:nth-child(4n + 1) .doc-pill {
+  border-color: rgba(244, 241, 234, 0.24);
+  background: rgba(8, 18, 14, 0.34);
+  color: #f4f1ea;
+}
+
+.competence-card:nth-child(4n + 1) .doc-pill:hover {
+  border-color: #a6ebd0;
+  background: rgba(111, 212, 164, 0.2);
+  color: #a6ebd0;
+}
+
+/* Structured FRP Document inside Modal */
+.document-meta-line {
+  margin: -10px 0 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1f5c45;
+}
+
+.document-sections {
+  display: grid;
+  gap: 14px;
+}
+
+.document-sections strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1f5c45;
+}
+
+.document-sections p {
+  margin: 0;
+  color: #36453f;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.document-skills {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(22, 32, 28, 0.12);
+}
+
+.document-skills strong {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #96501c;
+}
+
+.document-skills span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #16201c;
+}
+
+.modal-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(22, 32, 28, 0.12);
+}
+
+.modal-doc-actions .button-primary {
+  background: #154c38;
+  color: #f4f1ea;
+}
+
+.modal-doc-actions .button-primary:hover {
+  background: #0f3b2b;
+  color: #ffffff;
+}
+
+.modal-doc-actions .doc-action-secondary {
+  border-color: rgba(22, 32, 28, 0.24);
+  background: transparent;
+  color: #16201c;
+}
+
+.modal-doc-actions .doc-action-secondary:hover {
+  border-color: #154c38;
+  background: rgba(21, 76, 56, 0.1);
+  color: #154c38;
+}
+
+/* Reusable Secondary Document Button */
+.doc-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 240ms var(--ease-spring), border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.doc-action-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+/* Project Detail PDF Cards & Inline Code */
+.project-body code {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--sage);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.project-body h2 + p,
+.project-body p + h2 {
+  margin-top: 28px;
+}
+
+.project-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 34px;
+}
+
+.project-docs-grid--single {
+  grid-template-columns: 1fr;
+}
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 var(--inset-light);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.doc-card-tag {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-pill);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.doc-card h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.doc-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.doc-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* BTS SIO Practical Dossier Card (Configurations PC) */
+.bts-dossier-card {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 28px;
+  padding: 32px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inset-light);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.bts-dossier-copy {
+  max-width: 66ch;
+}
+
+.bts-dossier-copy h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.bts-dossier-copy > p:not(.section-kicker) {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+
+.bts-dossier-pills {
+  margin-top: 18px;
+  padding: 12px 14px;
+}
+
+.bts-dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: none;
+}
+
+/* Experiences Timeline Place Subline (a-propos.html) */
+.about-timeline-place {
+  margin: 0 0 6px !important;
+  font-family: var(--font-mono);
+  font-size: 12px !important;
+  letter-spacing: 0.04em;
+  color: var(--amber) !important;
+}
+
+/* CV Showcase Card & Collapsible PDF Preview (a-propos.html & contact.html) */
+.cv-card {
+  padding: clamp(26px, 4vw, 40px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md), inset 0 1px 0 var(--inset-light);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.cv-card--contact {
+  margin-top: 24px;
+}
+
+.cv-card-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.cv-card-header h2,
+.cv-card-header h3 {
+  margin: 0 0 10px;
+}
+
+.cv-card-header h3 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.cv-card-header p:not(.section-kicker) {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.68;
+}
+
+.cv-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cv-preview-shell[hidden] {
+  display: none;
+}
+
+.cv-preview-shell {
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.cv-preview-frame {
+  display: block;
+  width: 100%;
+  height: clamp(480px, 72vh, 840px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: #f4f1ea;
+}
+
+.contact-cv-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.contact-cv-inline-actions .button {
+  margin-top: 0;
+}
+
+.contact-cv-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 18px;
+  border: 1px solid rgba(244, 241, 234, 0.28);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--panel-ink);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 240ms var(--ease-spring), border-color 220ms ease, background-color 220ms ease;
+}
+
+.contact-cv-dl:hover {
+  transform: translateY(-2px);
+  border-color: #a6ebd0;
+  background: rgba(111, 212, 164, 0.18);
+}
+
+.contact-cv-about-link {
+  margin-top: 14px;
+  align-self: flex-start;
+  color: #a6ebd0;
+}
+
+.contact-cv-about-link::after {
+  background: rgba(166, 235, 208, 0.45);
+}
+
+.contact-cv-about-link:hover {
+  color: #ffffff;
+}
+
 /* Responsive adjustments for new components */
 @media (max-width: 1120px) {
   .cmd-trigger-label {
@@ -4177,6 +4627,17 @@ html.js-reveal-ready [data-headline-reveal].is-revealed {
     left: -26px;
     width: 10px;
     height: 10px;
+  }
+
+  .bts-dossier-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .project-docs-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -4318,6 +4779,13 @@ html.js-reveal-ready [data-headline-reveal].is-revealed {
   .project-pager,
   .contact-form,
   .contact-copy-btn,
+  .card-doc-actions,
+  .modal-doc-actions,
+  .doc-card-actions,
+  .bts-dossier-actions,
+  .cv-card-actions,
+  .cv-preview-shell,
+  .contact-cv-inline-actions,
   .status-dot,
   .skill-arrow,
   .project-arrow,

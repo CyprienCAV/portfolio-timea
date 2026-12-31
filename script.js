@@ -473,14 +473,34 @@
   const openCompetenceModal = (trigger) => {
     if (!competenceModal || !trigger) return;
     lastFocusedTrigger = trigger;
-    competenceModal.querySelector("[data-modal-category]").textContent =
-      trigger.dataset.detailCategory || "";
-    competenceModal.querySelector("[data-modal-title]").textContent =
-      trigger.dataset.detailTitle || "";
-    competenceModal.querySelector("[data-modal-document-title]").textContent =
-      trigger.dataset.detailTitle || "";
-    competenceModal.querySelector("[data-modal-content]").textContent =
-      trigger.dataset.detail || "";
+    const setField = (selector, value) => {
+      const el = competenceModal.querySelector(selector);
+      if (el) el.textContent = value || "";
+    };
+    setField("[data-modal-category]", trigger.dataset.detailCategory);
+    setField("[data-modal-title]", trigger.dataset.detailTitle);
+    setField("[data-modal-document-title]", trigger.dataset.detailTitle);
+    setField("[data-modal-period]", trigger.dataset.detailPeriod);
+    setField("[data-modal-context]", trigger.dataset.detailContext);
+    setField("[data-modal-problem]", trigger.dataset.detailProblem);
+    setField("[data-modal-solution]", trigger.dataset.detailSolution);
+    setField("[data-modal-resolution]", trigger.dataset.detailResolution);
+    setField("[data-modal-conclusion]", trigger.dataset.detailConclusion);
+    setField("[data-modal-skills]", trigger.dataset.detailSkills);
+
+    const pdfPath = trigger.dataset.detailPdf || "";
+    const viewLink = competenceModal.querySelector("[data-modal-view]");
+    const dlLink = competenceModal.querySelector("[data-modal-download]");
+    if (viewLink) {
+      viewLink.href = pdfPath || "#";
+      viewLink.hidden = !pdfPath;
+    }
+    if (dlLink) {
+      dlLink.href = pdfPath || "#";
+      dlLink.setAttribute("download", trigger.dataset.detailDownload || "");
+      dlLink.hidden = !pdfPath;
+    }
+
     competenceModal.hidden = false;
     document.body.classList.add("modal-open");
     competenceModal.querySelector(".modal-close")?.focus();
@@ -552,10 +572,11 @@
     const match = /^#fiche-(\d{2})$/.exec(window.location.hash);
     if (!match) return;
     const card = document.querySelector(`.competence-card[data-fiche="${match[1]}"]`);
-    if (!card) return;
+    const trigger = card?.querySelector("[data-detail-trigger]") || card;
+    if (!card || !trigger) return;
     applyCompetenceFilter("all");
     card.scrollIntoView({ behavior: prefersReducedMotion.matches ? "auto" : "smooth", block: "center" });
-    openCompetenceModal(card);
+    openCompetenceModal(trigger);
   };
 
   openFicheFromHash();
@@ -714,7 +735,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Copy Email Button (contact.html)
+     9. Copy Email Button & Inline CV Preview Toggle
      ------------------------------------------------------------------------ */
   document.querySelectorAll("[data-copy-email]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -729,6 +750,24 @@
           btn.classList.remove("is-copied");
           if (icon) icon.textContent = "⧉";
         }, 1800);
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-cv-preview-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.cvPreviewToggle;
+      const shell = targetId ? document.getElementById(targetId) : null;
+      if (!shell) return;
+      const willOpen = shell.hidden;
+      shell.hidden = !willOpen;
+      btn.setAttribute("aria-expanded", String(willOpen));
+      btn.textContent = willOpen ? "Masquer l’aperçu" : "Aperçu intégré";
+      if (willOpen) {
+        const frame = shell.querySelector("iframe[data-src]");
+        if (frame && !frame.getAttribute("src")) {
+          frame.setAttribute("src", frame.dataset.src);
+        }
       }
     });
   });
@@ -753,32 +792,41 @@
     // Pages
     { group: "Pages", title: "Accueil", sub: "Vue d’ensemble, parcours, compétences et sélection", tag: "Page", path: "index.html", keywords: "home portfolio timea dambra" },
     { group: "Pages", title: "BTS SIO — Option SISR", sub: "Formation au lycée Louise Michel à Grenoble, options SISR & SLAM", tag: "Page", path: "bts-sio.html", keywords: "formation diplome sisr slam programme stage" },
-    { group: "Pages", title: "À propos", sub: "Profil, méthode de travail, valeurs et parcours", tag: "Page", path: "a-propos.html", keywords: "profil bio nature grenoble" },
-    { group: "Pages", title: "Compétences & Projets", sub: "12 fiches techniques BTS SIO et 4 projets documentés", tag: "Page", path: "competences.html", keywords: "fiches skills projets realisation" },
+    { group: "Pages", title: "À propos & Expériences", sub: "Profil, expériences professionnelles (SPIE ICS, Castorama...) et CV", tag: "Page", path: "a-propos.html", keywords: "profil bio nature grenoble experiences spie castorama cv" },
+    { group: "Pages", title: "Compétences & Projets", sub: "12 fiches E6 (SIO-FRP-01 à 12) et projets documentés en PDF", tag: "Page", path: "competences.html", keywords: "fiches frp skills projets realisation e6" },
     { group: "Pages", title: "Personnel", sub: "Projet après le BTS, photographie et dessin graphique", tag: "Page", path: "personnel.html", keywords: "passion loisirs supdecom" },
     { group: "Pages", title: "Mon futur", sub: "Projet professionnel : Sup de Com, marketing digital et événementiel", tag: "Page", path: "futur.html", keywords: "supdecom marketing communication evenementiel bachelor" },
     { group: "Pages", title: "Photographie & dessin", sub: "Approche visuelle, galerie ruban et matériel Nikon / iPad Pro", tag: "Page", path: "photos.html", keywords: "galerie nikon d5100 tamron kodak ipad pro instagram" },
-    { group: "Pages", title: "Contact", sub: "Formulaire rapide, copie e-mail, téléphone et réseaux", tag: "Page", path: "contact.html", keywords: "email mail telephone linkedin instagram stage alternance" },
+    { group: "Pages", title: "Contact", sub: "Formulaire rapide, copie e-mail, téléphone, CV et réseaux", tag: "Page", path: "contact.html", keywords: "email mail telephone linkedin instagram stage alternance cv" },
 
-    // Projets
-    { group: "Projets", title: "Création d’une machine Ubuntu", sub: "Cybersécurité · 2025 · VirtualBox, Ubuntu", tag: "Projet", path: "projets/cybersec-vm.html", keywords: "vm machine virtuelle linux virtualisation" },
+    // CV
+    { group: "CV & Documents", title: "Voir le CV de Timéa D’ambra (PDF)", sub: "Curriculum vitae complet (1 page) — BTS SIO SISR, SPIE ICS, Castorama", tag: "CV · PDF", path: "docs/cv/cv-timea-dambra.pdf", newTab: true, keywords: "cv curriculum vitae resume pdf telecharger" },
+    { group: "CV & Documents", title: "Télécharger le CV (PDF)", sub: "CV-Timea-Dambra.pdf", tag: "Télécharger", path: "docs/cv/cv-timea-dambra.pdf", download: "CV-Timea-Dambra.pdf", keywords: "cv download telecharger pdf" },
+
+    // Projets & PDF Projets
+    { group: "Projets", title: "Machine virtuelle Ubuntu & TP virus.sh", sub: "Cybersécurité · BTS SIO 1 · VirtualBox, Ubuntu, auth.log, virus.sh", tag: "Projet", path: "projets/cybersec-vm.html", keywords: "vm machine virtuelle linux virtualisation ubuntu virus" },
     { group: "Projets", title: "Présentation d’une entreprise (Apple)", sub: "CEJM · 2025 · Dossier de présentation", tag: "Projet", path: "projets/cejm.html", keywords: "apple economie juridique management" },
-    { group: "Projets", title: "Découverte du langage Rust", sub: "Développement · 2025 · Canva, recherche", tag: "Projet", path: "projets/cybersec-dev.html", keywords: "rust memoire securite performance" },
-    { group: "Projets", title: "Les VPN et la cybersécurité", sub: "Veille · 2026 · Synthèse écrite et oral", tag: "Projet", path: "projets/cybersec.html", keywords: "vpn veille technologique reseau protection" },
+    { group: "Projets", title: "Découverte du langage Rust", sub: "Développement · 2025 · Ownership, sécurité mémoire, Cargo", tag: "Projet", path: "projets/cybersec-dev.html", keywords: "rust memoire securite performance cargo mozilla" },
+    { group: "Projets", title: "Les VPN et la cybersécurité", sub: "Veille · 2026 · Chiffrement, tunnelisation, WireGuard, oral", tag: "Projet", path: "projets/cybersec.html", keywords: "vpn veille technologique reseau protection nordvpn protonvpn" },
+    { group: "Projets", title: "PDF — Compte rendu VM Ubuntu (18 p.)", sub: "Installation VirtualBox, partitionnement manuel, ping, nmap", tag: "PDF", path: "docs/projets/cr-ubuntu.pdf", newTab: true, keywords: "pdf ubuntu virtualbox compte rendu cr-ubuntu" },
+    { group: "Projets", title: "PDF — TP Cybersécurité Ubuntu & virus.sh (11 p.)", sub: "Commandes Linux, répertoires, sudo, auth.log et script virus.sh", tag: "PDF", path: "docs/projets/tp-virus-ubuntu.pdf", newTab: true, keywords: "pdf virus ubuntu tp cybersecurite bash shell" },
+    { group: "Projets", title: "PDF — Présentation Langage Rust (7 p.)", sub: "Origines Mozilla, performances, sécurité mémoire, Cargo", tag: "PDF", path: "docs/projets/rust.pdf", newTab: true, keywords: "pdf rust presentation" },
+    { group: "Projets", title: "PDF — Configurations PC GSB (14 p.)", sub: "Renouvellement 18 postes (1 000 €/poste) : Bureautique, Dev, Graphisme", tag: "PDF", path: "docs/projets/configurations-pc.pdf", newTab: true, keywords: "pdf configurations pc materiel gsb ryzen rtx" },
+    { group: "Projets", title: "PDF — Veille technologique VPN (9 p.)", sub: "Méthodologie de veille, chiffrement, limites VPN et oral", tag: "PDF", path: "docs/projets/veille-technologique.pdf", newTab: true, keywords: "pdf veille technologique vpn cybersecurite" },
 
-    // Compétences (12 fiches)
-    { group: "Compétences", title: "Réseaux", sub: "Adressage IP, topologies, routage et protocoles", tag: "Fiche 01", path: "competences.html#fiche-01", fiche: "01", keywords: "ip tcp routage reseaux" },
-    { group: "Compétences", title: "Configuration Cisco", sub: "Routeurs, switches et VLAN dans Packet Tracer", tag: "Fiche 02", path: "competences.html#fiche-02", fiche: "02", keywords: "cisco vlan switch routeur packet tracer" },
-    { group: "Compétences", title: "Linux / Shell", sub: "Administration Linux et automatisation de tâches", tag: "Fiche 03", path: "competences.html#fiche-03", fiche: "03", keywords: "linux ubuntu bash shell terminal" },
-    { group: "Compétences", title: "Windows Server", sub: "Services et gestion d’un environnement serveur Windows", tag: "Fiche 04", path: "competences.html#fiche-04", fiche: "04", keywords: "windows server active directory administration" },
-    { group: "Compétences", title: "Cybersécurité", sub: "Sécurisation des accès et des infrastructures", tag: "Fiche 05", path: "competences.html#fiche-05", fiche: "05", keywords: "securite pare-feu firewall protection" },
-    { group: "Compétences", title: "Virtualisation", sub: "Machines virtuelles VirtualBox, VMware et Proxmox", tag: "Fiche 06", path: "competences.html#fiche-06", fiche: "06", keywords: "virtualbox vmware proxmox vm" },
-    { group: "Compétences", title: "Services réseau", sub: "DNS, DHCP, FTP, serveurs web et bases de données", tag: "Fiche 07", path: "competences.html#fiche-07", fiche: "07", keywords: "dns dhcp ftp web serveur" },
-    { group: "Compétences", title: "Support utilisateur", sub: "Diagnostic d’incident, explication et documentation", tag: "Fiche 08", path: "competences.html#fiche-08", fiche: "08", keywords: "support ticketing assistance incident" },
-    { group: "Compétences", title: "Bases de données", sub: "Conception relationnelle et requêtes SQL", tag: "Fiche 09", path: "competences.html#fiche-09", fiche: "09", keywords: "sql bdd relationnel base" },
-    { group: "Compétences", title: "Développement", sub: "HTML, CSS, scripts Bash ou Python", tag: "Fiche 10", path: "competences.html#fiche-10", fiche: "10", keywords: "html css bash python code" },
-    { group: "Compétences", title: "Veille technologique", sub: "Rechercher, vérifier et synthétiser sur un sujet technique", tag: "Fiche 11", path: "competences.html#fiche-11", fiche: "11", keywords: "veille recherche synthese" },
-    { group: "Compétences", title: "Documentation", sub: "Présenter clairement une démarche et un résultat", tag: "Fiche 12", path: "competences.html#fiche-12", fiche: "12", keywords: "doc redaction procedure" },
+    // Fiches de réalisation professionnelle (12 FRP)
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-01 — Script Split Excel (Node.js)", sub: "Découpage d’un classeur de 47 onglets avec SheetJS (SPIE ICS)", tag: "FRP 01", path: "competences.html#fiche-01", fiche: "01", keywords: "excel xlsx sheetjs nodejs split script spie frp 01 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-02 — Caméra Genetec", sub: "Récupération d’accès Windows 10 embarqué, SMART & sfc /scannow", tag: "FRP 02", path: "competences.html#fiche-02", fiche: "02", keywords: "camera genetec hiren bootcd smart sfc spie surete frp 02 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-03 — Windows Server 2022", sub: "Paramétrage iDRAC, installation, activation et plan IP client", tag: "FRP 03", path: "competences.html#fiche-03", fiche: "03", keywords: "windows server 2022 idrac datacenter ad frp 03 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-04 — Création d’un portfolio", sub: "Portfolio web E6 en HTML/CSS/JS et démarche hybride IA", tag: "FRP 04", path: "competences.html#fiche-04", fiche: "04", keywords: "portfolio web html css js e6 frp 04 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-05 — Récupération d’accès Windows", sub: "Rétablissement hors ligne de compte local via Hiren’s BootCD PE", tag: "FRP 05", path: "competences.html#fiche-05", fiche: "05", keywords: "mdp mot de passe recuperation hiren bootcd windows frp 05 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-06 — Sauvegarde Hasleo", sub: "Sauvegarde planifiée et test de restauration (Hasleo Backup Suite)", tag: "FRP 06", path: "competences.html#fiche-06", fiche: "06", keywords: "sauvegarde backup hasleo restauration windows frp 06 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-07 — Virtualisation (VirtualBox)", sub: "Création et paramétrage VM Windows 11 (4 Go RAM, 32 Go)", tag: "FRP 07", path: "competences.html#fiche-07", fiche: "07", keywords: "vm virtualbox vmware machine virtuelle windows 11 frp 07 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-08 — Supervision Zabbix", sub: "Installation et configuration d’un agent Zabbix sur Windows 11", tag: "FRP 08", path: "competences.html#fiche-08", fiche: "08", keywords: "zabbix supervision monitoring agent alertes frp 08 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-09 — Proxmox (Debian)", sub: "Déploiement d’une machine virtuelle de test Debian sous Proxmox", tag: "FRP 09", path: "competences.html#fiche-09", fiche: "09", keywords: "proxmox debian virtualisation hyperviseur vm frp 09 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-10 — Quotas FSRM", sub: "Gestionnaire de ressources du serveur de fichiers Windows Server", tag: "FRP 10", path: "competences.html#fiche-10", fiche: "10", keywords: "fsrm quotas disque stockage windows server frp 10 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-11 — Shadow Copies", sub: "Clichés instantanés Windows Server pour restauration rapide (GSB)", tag: "FRP 11", path: "competences.html#fiche-11", fiche: "11", keywords: "shadow copie copies cliches instantanes gsb restauration frp 11 pdf" },
+    { group: "Fiches E6 (FRP)", title: "SIO-FRP-12 — WireGuard / OPNsense", sub: "Tunnel VPN WireGuard sur pare-feu OPNsense et règles WAN/LAN (GSB)", tag: "FRP 12", path: "competences.html#fiche-12", fiche: "12", keywords: "wireguard opnsense vpn pare-feu firewall gsb frp 12 pdf" },
 
     // Actions rapides
     { group: "Actions", title: "Changer de thème (Sombre / Clair)", sub: "Basculer entre Forêt Nocturne et Sous-Bois & Pierre", tag: "Action", action: "theme", keywords: "dark light mode theme clair sombre" },
@@ -794,7 +842,7 @@
     <section class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Recherche rapide dans le portfolio">
       <div class="cmd-search-row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
-        <input class="cmd-input" type="search" placeholder="Rechercher une page, un projet, une compétence..." autocomplete="off" spellcheck="false" aria-label="Rechercher dans le portfolio">
+        <input class="cmd-input" type="search" placeholder="Rechercher une page, un projet, une fiche FRP, le CV..." autocomplete="off" spellcheck="false" aria-label="Rechercher dans le portfolio">
         <button class="cmd-esc" type="button" data-cmd-close>Échap</button>
       </div>
       <div class="cmd-results" role="listbox" aria-label="Résultats de recherche"></div>
@@ -839,13 +887,29 @@
       if (ok) showToast("Copié");
       return;
     }
+    if (item.download) {
+      closeCmdPalette();
+      const link = document.createElement("a");
+      link.href = `${basePrefix}${item.path}`;
+      link.download = item.download;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+    if (item.newTab) {
+      closeCmdPalette();
+      window.open(`${basePrefix}${item.path}`, "_blank", "noopener");
+      return;
+    }
     if (item.fiche && !isProjectSubpage && currentFile === "competences.html") {
       closeCmdPalette();
       const card = document.querySelector(`.competence-card[data-fiche="${item.fiche}"]`);
-      if (card) {
+      const trigger = card?.querySelector("[data-detail-trigger]") || card;
+      if (card && trigger) {
         applyCompetenceFilter("all");
         card.scrollIntoView({ behavior: prefersReducedMotion.matches ? "auto" : "smooth", block: "center" });
-        openCompetenceModal(card);
+        openCompetenceModal(trigger);
         return;
       }
     }
