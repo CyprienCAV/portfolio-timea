@@ -493,6 +493,9 @@
     const dlLink = competenceModal.querySelector("[data-modal-download]");
     if (viewLink) {
       viewLink.href = pdfPath || "#";
+      viewLink.dataset.pdfViewer = "";
+      viewLink.dataset.pdfTitle = trigger.dataset.detailTitle || "Fiche PDF";
+      viewLink.dataset.pdfDownload = trigger.dataset.detailDownload || "";
       viewLink.hidden = !pdfPath;
     }
     if (dlLink) {
@@ -735,7 +738,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Copy Email Button & Inline CV Preview Toggle
+     9. Copy Email Button & Custom PDF.js Canvas Viewer
      ------------------------------------------------------------------------ */
   document.querySelectorAll("[data-copy-email]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -754,6 +757,512 @@
     });
   });
 
+  const PDFJS_CDNS = [
+    {
+      script: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+      worker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+    },
+    {
+      script: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+      worker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",
+    },
+  ];
+
+  let pdfjsPromise = null;
+  const pdfDocCache = new Map();
+
+  const loadScriptOnce = (src) =>
+    new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[data-pdfjs-src="${src}"]`);
+      if (existing) {
+        if (window.pdfjsLib) return resolve(window.pdfjsLib);
+        existing.addEventListener("load", () => resolve(window.pdfjsLib), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Script load failed")), { once: true });
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.dataset.pdfjsSrc = src;
+      s.addEventListener("load", () => {
+        if (window.pdfjsLib) resolve(window.pdfjsLib);
+        else {
+          s.remove();
+          reject(new Error("pdfjsLib missing after load"));
+        }
+      }, { once: true });
+      s.addEventListener("error", () => {
+        s.remove();
+        reject(new Error(`Failed to load ${src}`));
+      }, { once: true });
+      document.head.appendChild(s);
+    });
+
+  const loadPdfJs = () => {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfjsPromise) return pdfjsPromise;
+
+    pdfjsPromise = (async () => {
+      let lastError = null;
+      for (const cdn of PDFJS_CDNS) {
+        try {
+          const lib = await loadScriptOnce(cdn.script);
+          lib.GlobalWorkerOptions.workerSrc = cdn.worker;
+          return lib;
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      pdfjsPromise = null;
+      throw lastError || new Error("Impossible de charger PDF.js");
+    })();
+
+    return pdfjsPromise;
+  };
+
+  const resolvePdfUrl = (rawUrl) => {
+    try {
+      return new URL(rawUrl, window.location.href).href;
+    } catch {
+      return rawUrl;
+    }
+  };
+
+  const getPdfDocument = (rawUrl) => {
+    const cleanUrl = resolvePdfUrl(String(rawUrl || "").split("#")[0]);
+    if (pdfDocCache.has(cleanUrl)) return pdfDocCache.get(cleanUrl);
+    const promise = loadPdfJs()
+      .then((lib) => lib.getDocument({ url: cleanUrl }).promise)
+      .catch((err) => {
+        pdfDocCache.delete(cleanUrl);
+        throw err;
+      });
+    pdfDocCache.set(cleanUrl, promise);
+    return promise;
+  };
+
+  const inferPdfTitle = (trigger, fallbackUrl) => {
+    if (trigger?.dataset?.pdfTitle) return trigger.dataset.pdfTitle;
+    if (trigger?.dataset?.detailTitle) return trigger.dataset.detailTitle;
+    const cardTitle = trigger?.closest(".doc-card, .competence-card, .bts-dossier-card, .cv-card")?.querySelector("h3, h2");
+    if (cardTitle?.textContent?.trim()) return cardTitle.textContent.trim();
+    const rawName = String(fallbackUrl || "").split("#")[0].split("?")[0].split("/").pop() || "Document PDF";
+    return rawName.replace(/\.pdf$/i, "").replace(/[-_]+/g, " ");
+  };
+
+  const inferPdfDownloadName = (trigger, url) => {
+    if (trigger?.dataset?.pdfDownload) return trigger.dataset.pdfDownload;
+    if (trigger?.dataset?.detailDownload) return trigger.dataset.detailDownload;
+    const siblingDl = trigger?.parentElement?.querySelector("a[download]");
+    if (siblingDl?.getAttribute("download")) return siblingDl.getAttribute("download");
+    return String(url || "").split("#")[0].split("?")[0].split("/").pop() || "document.pdf";
+  };
+
+  // Build custom PDF.js modal viewer DOM once
+  const pdfViewerModal = document.createElement("div");
+  pdfViewerModal.id = "pdf-viewer-modal";
+  pdfViewerModal.className = "pdf-viewer-modal";
+  pdfViewerModal.hidden = true;
+  pdfViewerModal.innerHTML = `
+    <div class="pdf-viewer-backdrop" data-pdf-close></div>
+    <section class="pdf-viewer-window" role="dialog" aria-modal="true" aria-labelledby="pdf-viewer-title">
+      <header class="pdf-viewer-bar">
+        <div class="pdf-viewer-heading">
+          <span class="pdf-viewer-kicker">PDF · Aperçu</span>
+          <h2 id="pdf-viewer-title" class="pdf-viewer-title">Document</h2>
+        </div>
+        <div class="pdf-viewer-controls" aria-label="Contrôles du document">
+          <span class="pdf-viewer-page-counter" data-pdf-counter aria-live="polite">— / —</span>
+          <div class="pdf-viewer-zoom-group" role="group" aria-label="Zoom">
+            <button type="button" class="pdf-tool-btn" data-pdf-zoom="out" aria-label="Zoom arrière" title="Zoom arrière">−</button>
+            <button type="button" class="pdf-tool-btn pdf-tool-btn--fit" data-pdf-zoom="fit" aria-label="Ajuster à la largeur" title="Ajuster à la largeur">Ajuster</button>
+            <button type="button" class="pdf-tool-btn" data-pdf-zoom="in" aria-label="Zoom avant" title="Zoom avant">+</button>
+          </div>
+          <a class="pdf-tool-btn pdf-tool-btn--dl" data-pdf-dl href="#" download title="Télécharger le PDF" aria-label="Télécharger le PDF">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"></path></svg>
+            <span class="pdf-dl-label">Télécharger</span>
+          </a>
+          <button type="button" class="pdf-tool-btn pdf-tool-btn--close" data-pdf-close aria-label="Fermer la visionneuse" title="Fermer (Échap)">×</button>
+        </div>
+      </header>
+      <div class="pdf-viewer-body" data-pdf-body tabindex="0">
+        <div class="pdf-viewer-state" data-pdf-state>
+          <div class="pdf-spinner" aria-hidden="true"></div>
+          <p class="pdf-state-text">Chargement du document…</p>
+        </div>
+        <div class="pdf-viewer-pages" data-pdf-pages></div>
+      </div>
+    </section>
+  `;
+  document.body.appendChild(pdfViewerModal);
+
+  const pdfTitleEl = pdfViewerModal.querySelector("#pdf-viewer-title");
+  const pdfCounterEl = pdfViewerModal.querySelector("[data-pdf-counter]");
+  const pdfDlLink = pdfViewerModal.querySelector("[data-pdf-dl]");
+  const pdfBodyEl = pdfViewerModal.querySelector("[data-pdf-body]");
+  const pdfStateEl = pdfViewerModal.querySelector("[data-pdf-state]");
+  const pdfPagesEl = pdfViewerModal.querySelector("[data-pdf-pages]");
+  const btnZoomOut = pdfViewerModal.querySelector('[data-pdf-zoom="out"]');
+  const btnZoomFit = pdfViewerModal.querySelector('[data-pdf-zoom="fit"]');
+  const btnZoomIn = pdfViewerModal.querySelector('[data-pdf-zoom="in"]');
+
+  const MIN_ZOOM = 0.6;
+  const MAX_ZOOM = 2.4;
+  const ZOOM_STEP = 0.2;
+
+  let pdfLastFocus = null;
+  let pdfActiveDoc = null;
+  let pdfZoomFactor = 1;
+  let pdfRenderToken = 0;
+  let pdfActiveTasks = [];
+  let pdfScrollRaf = 0;
+  let pdfResizeTimer = 0;
+  let pdfLastViewportWidth = 0;
+
+  const cancelPdfRenderTasks = () => {
+    pdfActiveTasks.forEach((task) => {
+      try {
+        task.cancel();
+      } catch {
+        // Ignore already cancelled tasks
+      }
+    });
+    pdfActiveTasks = [];
+  };
+
+  const syncPdfZoomButtons = () => {
+    pdfViewerModal.dataset.zoomFit = pdfZoomFactor <= 1.001 ? "true" : "false";
+    if (btnZoomOut) btnZoomOut.disabled = !pdfActiveDoc || pdfZoomFactor <= MIN_ZOOM + 0.001;
+    if (btnZoomIn) btnZoomIn.disabled = !pdfActiveDoc || pdfZoomFactor >= MAX_ZOOM - 0.001;
+    if (btnZoomFit) {
+      btnZoomFit.disabled = !pdfActiveDoc;
+      btnZoomFit.textContent = Math.abs(pdfZoomFactor - 1) < 0.01 ? "Ajuster" : `${Math.round(pdfZoomFactor * 100)}%`;
+    }
+  };
+
+  const showPdfLoading = (message = "Chargement du document…") => {
+    pdfStateEl.hidden = false;
+    pdfStateEl.innerHTML = `
+      <div class="pdf-spinner" aria-hidden="true"></div>
+      <p class="pdf-state-text"></p>
+    `;
+    pdfStateEl.querySelector(".pdf-state-text").textContent = message;
+  };
+
+  const showPdfFallback = (url, downloadName) => {
+    pdfPagesEl.innerHTML = "";
+    pdfCounterEl.textContent = "— / —";
+    pdfStateEl.hidden = false;
+    pdfStateEl.innerHTML = `
+      <div class="pdf-fallback-card">
+        <strong>Aperçu indisponible</strong>
+        <p>Le moteur d’affichage PDF n’a pas pu être chargé depuis le CDN. Vous pouvez ouvrir ou télécharger le fichier directement.</p>
+        <div class="pdf-fallback-actions">
+          <a class="button button-primary" data-fallback-open href="#" target="_blank" rel="noopener">Ouvrir le PDF <span>↗</span></a>
+          <a class="doc-action-secondary" data-fallback-dl href="#" download>Télécharger <span>↓</span></a>
+        </div>
+      </div>
+    `;
+    const openLink = pdfStateEl.querySelector("[data-fallback-open]");
+    const dlLink = pdfStateEl.querySelector("[data-fallback-dl]");
+    if (openLink) openLink.href = url;
+    if (dlLink) {
+      dlLink.href = url;
+      dlLink.setAttribute("download", downloadName || "document.pdf");
+    }
+  };
+
+  const updatePdfPageCounter = () => {
+    pdfScrollRaf = 0;
+    if (!pdfActiveDoc || pdfViewerModal.hidden) return;
+    const sheets = Array.from(pdfPagesEl.querySelectorAll(".pdf-page-sheet"));
+    if (!sheets.length) return;
+    const bodyRect = pdfBodyEl.getBoundingClientRect();
+    const probeY = bodyRect.top + Math.min(bodyRect.height * 0.35, 220);
+    let current = 1;
+    for (let i = 0; i < sheets.length; i += 1) {
+      const r = sheets[i].getBoundingClientRect();
+      if (r.top <= probeY) {
+        current = i + 1;
+      } else {
+        break;
+      }
+    }
+    pdfCounterEl.textContent = `${current} / ${pdfActiveDoc.numPages}`;
+  };
+
+  pdfBodyEl.addEventListener("scroll", () => {
+    if (!pdfScrollRaf) {
+      pdfScrollRaf = window.requestAnimationFrame(updatePdfPageCounter);
+    }
+  }, { passive: true });
+
+  const renderPdfAllPages = async (doc, preserveScrollRatio = false) => {
+    cancelPdfRenderTasks();
+    const token = ++pdfRenderToken;
+    const scrollRatio =
+      preserveScrollRatio && pdfBodyEl.scrollHeight > pdfBodyEl.clientHeight
+        ? pdfBodyEl.scrollTop / (pdfBodyEl.scrollHeight - pdfBodyEl.clientHeight)
+        : 0;
+
+    syncPdfZoomButtons();
+    const total = doc.numPages;
+    pdfCounterEl.textContent = `1 / ${total}`;
+
+    const firstPage = await doc.getPage(1);
+    if (token !== pdfRenderToken) return;
+
+    const baseViewport = firstPage.getViewport({ scale: 1 });
+    const bodyStyle = window.getComputedStyle(pdfBodyEl);
+    const padX = (parseFloat(bodyStyle.paddingLeft) || 24) + (parseFloat(bodyStyle.paddingRight) || 24);
+    const availWidth = Math.max(pdfBodyEl.clientWidth - padX - 2, 220);
+    const maxFitWidth = Math.min(availWidth, 940);
+    const fitScale = maxFitWidth / baseViewport.width;
+    const targetScale = fitScale * pdfZoomFactor;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    pdfLastViewportWidth = pdfBodyEl.clientWidth;
+
+    pdfPagesEl.innerHTML = "";
+    const sheetRefs = [];
+    for (let p = 1; p <= total; p += 1) {
+      const sheet = document.createElement("div");
+      sheet.className = "pdf-page-sheet is-loading";
+      sheet.dataset.page = String(p);
+      sheet.style.width = `${Math.floor(baseViewport.width * targetScale)}px`;
+      sheet.style.height = `${Math.floor(baseViewport.height * targetScale)}px`;
+
+      const canvas = document.createElement("canvas");
+      const badge = document.createElement("span");
+      badge.className = "pdf-page-badge";
+      badge.setAttribute("aria-hidden", "true");
+      badge.textContent = `${p} / ${total}`;
+
+      sheet.append(canvas, badge);
+      pdfPagesEl.appendChild(sheet);
+      sheetRefs.push({ sheet, canvas, pageNum: p });
+    }
+
+    pdfStateEl.hidden = true;
+    if (preserveScrollRatio) {
+      pdfBodyEl.scrollTop = Math.round(
+        scrollRatio * Math.max(0, pdfBodyEl.scrollHeight - pdfBodyEl.clientHeight)
+      );
+    } else {
+      pdfBodyEl.scrollTop = 0;
+    }
+
+    for (const item of sheetRefs) {
+      if (token !== pdfRenderToken) return;
+      try {
+        const page = item.pageNum === 1 ? firstPage : await doc.getPage(item.pageNum);
+        if (token !== pdfRenderToken) return;
+
+        const vp = page.getViewport({ scale: targetScale });
+        const cssW = Math.floor(vp.width);
+        const cssH = Math.floor(vp.height);
+        item.sheet.style.width = `${cssW}px`;
+        item.sheet.style.height = `${cssH}px`;
+        item.canvas.width = Math.floor(vp.width * dpr);
+        item.canvas.height = Math.floor(vp.height * dpr);
+        item.canvas.style.width = `${cssW}px`;
+        item.canvas.style.height = `${cssH}px`;
+
+        const ctx = item.canvas.getContext("2d", { alpha: false });
+        if (!ctx) continue;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, vp.width, vp.height);
+
+        const renderTask = page.render({ canvasContext: ctx, viewport: vp });
+        pdfActiveTasks.push(renderTask);
+        await renderTask.promise;
+        item.sheet.classList.remove("is-loading");
+      } catch (err) {
+        if (err && err.name === "RenderingCancelledException") return;
+        item.sheet.classList.remove("is-loading");
+      }
+    }
+
+    updatePdfPageCounter();
+  };
+
+  const closePdfViewer = () => {
+    if (pdfViewerModal.hidden) return;
+    cancelPdfRenderTasks();
+    pdfRenderToken += 1;
+    pdfViewerModal.hidden = true;
+    pdfActiveDoc = null;
+    if (
+      (!competenceModal || competenceModal.hidden) &&
+      (!lightbox || !lightbox.classList.contains("is-open")) &&
+      (!cmdPalette || cmdPalette.hidden)
+    ) {
+      document.body.classList.remove("modal-open");
+    }
+    pdfLastFocus?.focus();
+    pdfLastFocus = null;
+  };
+
+  const openPdfViewer = async (rawUrl, title, downloadName) => {
+    if (!rawUrl) return;
+    const resolvedUrl = resolvePdfUrl(String(rawUrl).split("#")[0]);
+    const finalDownload = downloadName || String(resolvedUrl).split("/").pop() || "document.pdf";
+
+    pdfLastFocus = document.activeElement;
+    pdfActiveDoc = null;
+    pdfZoomFactor = 1;
+    pdfViewerModal.dataset.zoomFit = "true";
+
+    pdfTitleEl.textContent = title || "Document PDF";
+    pdfCounterEl.textContent = "— / —";
+    pdfDlLink.href = resolvedUrl;
+    pdfDlLink.setAttribute("download", finalDownload);
+    pdfPagesEl.innerHTML = "";
+    syncPdfZoomButtons();
+    showPdfLoading("Chargement du document…");
+
+    pdfViewerModal.hidden = false;
+    document.body.classList.add("modal-open");
+    pdfViewerModal.querySelector("[data-pdf-close].pdf-tool-btn--close")?.focus();
+
+    const token = ++pdfRenderToken;
+    try {
+      const doc = await getPdfDocument(resolvedUrl);
+      if (token !== pdfRenderToken || pdfViewerModal.hidden) return;
+      pdfActiveDoc = doc;
+      await renderPdfAllPages(doc, false);
+    } catch {
+      if (token !== pdfRenderToken || pdfViewerModal.hidden) return;
+      showPdfFallback(resolvedUrl, finalDownload);
+    }
+  };
+
+  pdfViewerModal.querySelectorAll("[data-pdf-close]").forEach((el) => {
+    el.addEventListener("click", closePdfViewer);
+  });
+
+  btnZoomOut?.addEventListener("click", () => {
+    if (!pdfActiveDoc) return;
+    pdfZoomFactor = Math.max(MIN_ZOOM, Math.round((pdfZoomFactor - ZOOM_STEP) * 10) / 10);
+    renderPdfAllPages(pdfActiveDoc, true);
+  });
+
+  btnZoomIn?.addEventListener("click", () => {
+    if (!pdfActiveDoc) return;
+    pdfZoomFactor = Math.min(MAX_ZOOM, Math.round((pdfZoomFactor + ZOOM_STEP) * 10) / 10);
+    renderPdfAllPages(pdfActiveDoc, true);
+  });
+
+  btnZoomFit?.addEventListener("click", () => {
+    if (!pdfActiveDoc) return;
+    pdfZoomFactor = 1;
+    renderPdfAllPages(pdfActiveDoc, true);
+  });
+
+  // Inline CV Canvas Preview (a-propos.html & contact.html) — lazy via IntersectionObserver
+  const cvCanvasCards = Array.from(document.querySelectorAll("[data-cv-canvas-card]"));
+
+  const renderInlineCvCard = async (card) => {
+    if (!card || card.dataset.cvRendering === "1") return;
+    const rawSrc = card.dataset.pdfSrc;
+    const canvas = card.querySelector(".cv-preview-canvas");
+    if (!rawSrc || !canvas) return;
+
+    const shell = card.closest(".cv-preview-shell");
+    if (shell && shell.hidden) return;
+
+    const targetWidth = Math.max(Math.floor(card.clientWidth || 720), 260);
+    const renderedWidth = Number(card.dataset.cvRenderedWidth || 0);
+    if (card.classList.contains("is-ready") && Math.abs(targetWidth - renderedWidth) < 28) {
+      return;
+    }
+
+    card.dataset.cvRendering = "1";
+    try {
+      const doc = await getPdfDocument(rawSrc);
+      const page = await doc.getPage(1);
+      const baseVp = page.getViewport({ scale: 1 });
+      const scale = targetWidth / baseVp.width;
+      const vp = page.getViewport({ scale });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      canvas.width = Math.floor(vp.width * dpr);
+      canvas.height = Math.floor(vp.height * dpr);
+      canvas.style.width = `${Math.floor(vp.width)}px`;
+      canvas.style.height = `${Math.floor(vp.height)}px`;
+
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, vp.width, vp.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      }
+      card.dataset.cvRenderedWidth = String(targetWidth);
+      card.classList.remove("is-error");
+      card.classList.add("is-ready");
+    } catch {
+      card.classList.add("is-error");
+      if (!card.querySelector(".cv-canvas-fallback")) {
+        const resolvedUrl = resolvePdfUrl(rawSrc);
+        const dlName = card.dataset.pdfDownload || "CV-Timea-Dambra.pdf";
+        const fb = document.createElement("div");
+        fb.className = "cv-canvas-fallback";
+        fb.innerHTML = `
+          <p>L’aperçu PDF n’a pas pu être chargé depuis le CDN.</p>
+          <div class="pdf-fallback-actions">
+            <a class="button button-primary" href="${resolvedUrl}" target="_blank" rel="noopener">Ouvrir le CV <span>↗</span></a>
+            <a class="doc-action-secondary" href="${resolvedUrl}" download="${dlName}">Télécharger <span>↓</span></a>
+          </div>
+        `;
+        card.appendChild(fb);
+      }
+    } finally {
+      card.dataset.cvRendering = "0";
+    }
+  };
+
+  if (cvCanvasCards.length) {
+    if ("IntersectionObserver" in window) {
+      const cvObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              renderInlineCvCard(entry.target);
+              cvObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "280px 0px" }
+      );
+      cvCanvasCards.forEach((card) => cvObserver.observe(card));
+    } else {
+      cvCanvasCards.forEach((card) => renderInlineCvCard(card));
+    }
+
+    cvCanvasCards.forEach((card) => {
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("a")) return;
+        openPdfViewer(
+          card.dataset.pdfSrc,
+          card.dataset.pdfTitle || "CV — Timéa D’ambra",
+          card.dataset.pdfDownload || "CV-Timea-Dambra.pdf"
+        );
+      });
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openPdfViewer(
+            card.dataset.pdfSrc,
+            card.dataset.pdfTitle || "CV — Timéa D’ambra",
+            card.dataset.pdfDownload || "CV-Timea-Dambra.pdf"
+          );
+        }
+      });
+    });
+  }
+
   document.querySelectorAll("[data-cv-preview-toggle]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetId = btn.dataset.cvPreviewToggle;
@@ -764,12 +1273,49 @@
       btn.setAttribute("aria-expanded", String(willOpen));
       btn.textContent = willOpen ? "Masquer l’aperçu" : "Aperçu intégré";
       if (willOpen) {
-        const frame = shell.querySelector("iframe[data-src]");
-        if (frame && !frame.getAttribute("src")) {
-          frame.setAttribute("src", frame.dataset.src);
-        }
+        const card = shell.querySelector("[data-cv-canvas-card]");
+        if (card) window.requestAnimationFrame(() => renderInlineCvCard(card));
       }
     });
+  });
+
+  // Global resize handler for active PDF modal & visible inline CV canvases
+  window.addEventListener("resize", () => {
+    window.clearTimeout(pdfResizeTimer);
+    pdfResizeTimer = window.setTimeout(() => {
+      if (
+        !pdfViewerModal.hidden &&
+        pdfActiveDoc &&
+        Math.abs(pdfBodyEl.clientWidth - pdfLastViewportWidth) > 36
+      ) {
+        renderPdfAllPages(pdfActiveDoc, true);
+      }
+      cvCanvasCards.forEach((card) => {
+        if (card.classList.contains("is-ready")) renderInlineCvCard(card);
+      });
+    }, 180);
+  }, { passive: true });
+
+  // Unified click interceptor for every PDF preview link (never native browser tab)
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const anchor = event.target.closest("a[href]");
+    if (!anchor) return;
+    if (anchor.hasAttribute("download")) return;
+    if (anchor.closest("[data-pdf-state]") || anchor.closest(".cv-canvas-fallback")) return;
+
+    const rawHref = anchor.getAttribute("href") || "";
+    const isPdf = anchor.hasAttribute("data-pdf-viewer") || /\.pdf(?:$|[?#])/i.test(rawHref);
+    if (!isPdf || rawHref === "#") return;
+
+    event.preventDefault();
+    openPdfViewer(
+      rawHref,
+      inferPdfTitle(anchor, rawHref),
+      inferPdfDownloadName(anchor, rawHref)
+    );
   });
 
   /* ------------------------------------------------------------------------
@@ -800,7 +1346,7 @@
     { group: "Pages", title: "Contact", sub: "Formulaire rapide, copie e-mail, téléphone, CV et réseaux", tag: "Page", path: "contact.html", keywords: "email mail telephone linkedin instagram stage alternance cv" },
 
     // CV
-    { group: "CV & Documents", title: "Voir le CV de Timéa D’ambra (PDF)", sub: "Curriculum vitae complet (1 page) — BTS SIO SISR, SPIE ICS, Castorama", tag: "CV · PDF", path: "docs/cv/cv-timea-dambra.pdf", newTab: true, keywords: "cv curriculum vitae resume pdf telecharger" },
+    { group: "CV & Documents", title: "Voir le CV de Timéa D’ambra (PDF)", sub: "Curriculum vitae complet (1 page) — BTS SIO SISR, SPIE ICS, Castorama", tag: "CV · PDF", path: "docs/cv/cv-timea-dambra.pdf", viewer: true, downloadName: "CV-Timea-Dambra.pdf", keywords: "cv curriculum vitae resume pdf telecharger" },
     { group: "CV & Documents", title: "Télécharger le CV (PDF)", sub: "CV-Timea-Dambra.pdf", tag: "Télécharger", path: "docs/cv/cv-timea-dambra.pdf", download: "CV-Timea-Dambra.pdf", keywords: "cv download telecharger pdf" },
 
     // Projets & PDF Projets
@@ -808,11 +1354,11 @@
     { group: "Projets", title: "Présentation d’une entreprise (Apple)", sub: "CEJM · 2025 · Dossier de présentation", tag: "Projet", path: "projets/cejm.html", keywords: "apple economie juridique management" },
     { group: "Projets", title: "Découverte du langage Rust", sub: "Développement · 2025 · Ownership, sécurité mémoire, Cargo", tag: "Projet", path: "projets/cybersec-dev.html", keywords: "rust memoire securite performance cargo mozilla" },
     { group: "Projets", title: "Les VPN et la cybersécurité", sub: "Veille · 2026 · Chiffrement, tunnelisation, WireGuard, oral", tag: "Projet", path: "projets/cybersec.html", keywords: "vpn veille technologique reseau protection nordvpn protonvpn" },
-    { group: "Projets", title: "PDF — Compte rendu VM Ubuntu (18 p.)", sub: "Installation VirtualBox, partitionnement manuel, ping, nmap", tag: "PDF", path: "docs/projets/cr-ubuntu.pdf", newTab: true, keywords: "pdf ubuntu virtualbox compte rendu cr-ubuntu" },
-    { group: "Projets", title: "PDF — TP Cybersécurité Ubuntu & virus.sh (11 p.)", sub: "Commandes Linux, répertoires, sudo, auth.log et script virus.sh", tag: "PDF", path: "docs/projets/tp-virus-ubuntu.pdf", newTab: true, keywords: "pdf virus ubuntu tp cybersecurite bash shell" },
-    { group: "Projets", title: "PDF — Présentation Langage Rust (7 p.)", sub: "Origines Mozilla, performances, sécurité mémoire, Cargo", tag: "PDF", path: "docs/projets/rust.pdf", newTab: true, keywords: "pdf rust presentation" },
-    { group: "Projets", title: "PDF — Configurations PC GSB (14 p.)", sub: "Renouvellement 18 postes (1 000 €/poste) : Bureautique, Dev, Graphisme", tag: "PDF", path: "docs/projets/configurations-pc.pdf", newTab: true, keywords: "pdf configurations pc materiel gsb ryzen rtx" },
-    { group: "Projets", title: "PDF — Veille technologique VPN (9 p.)", sub: "Méthodologie de veille, chiffrement, limites VPN et oral", tag: "PDF", path: "docs/projets/veille-technologique.pdf", newTab: true, keywords: "pdf veille technologique vpn cybersecurite" },
+    { group: "Projets", title: "PDF — Compte rendu VM Ubuntu (18 p.)", sub: "Installation VirtualBox, partitionnement manuel, ping, nmap", tag: "PDF", path: "docs/projets/cr-ubuntu.pdf", viewer: true, downloadName: "Compte-Rendu-Ubuntu-Timea-Dambra.pdf", keywords: "pdf ubuntu virtualbox compte rendu cr-ubuntu" },
+    { group: "Projets", title: "PDF — TP Cybersécurité Ubuntu & virus.sh (11 p.)", sub: "Commandes Linux, répertoires, sudo, auth.log et script virus.sh", tag: "PDF", path: "docs/projets/tp-virus-ubuntu.pdf", viewer: true, downloadName: "TP-Virus-Ubuntu-Timea-Dambra.pdf", keywords: "pdf virus ubuntu tp cybersecurite bash shell" },
+    { group: "Projets", title: "PDF — Présentation Langage Rust (7 p.)", sub: "Origines Mozilla, performances, sécurité mémoire, Cargo", tag: "PDF", path: "docs/projets/rust.pdf", viewer: true, downloadName: "Presentation-Rust-Timea-Dambra.pdf", keywords: "pdf rust presentation" },
+    { group: "Projets", title: "PDF — Configurations PC GSB (14 p.)", sub: "Renouvellement 18 postes (1 000 €/poste) : Bureautique, Dev, Graphisme", tag: "PDF", path: "docs/projets/configurations-pc.pdf", viewer: true, downloadName: "Configurations-PC-GSB-Timea-Dambra.pdf", keywords: "pdf configurations pc materiel gsb ryzen rtx" },
+    { group: "Projets", title: "PDF — Veille technologique VPN (9 p.)", sub: "Méthodologie de veille, chiffrement, limites VPN et oral", tag: "PDF", path: "docs/projets/veille-technologique.pdf", viewer: true, downloadName: "Veille-Technologique-VPN-Timea-Dambra.pdf", keywords: "pdf veille technologique vpn cybersecurite" },
 
     // Fiches de réalisation professionnelle (12 FRP)
     { group: "Fiches E6 (FRP)", title: "SIO-FRP-01 — Script Split Excel (Node.js)", sub: "Découpage d’un classeur de 47 onglets avec SheetJS (SPIE ICS)", tag: "FRP 01", path: "competences.html#fiche-01", fiche: "01", keywords: "excel xlsx sheetjs nodejs split script spie frp 01 pdf" },
@@ -895,6 +1441,11 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      return;
+    }
+    if (item.viewer) {
+      closeCmdPalette();
+      openPdfViewer(`${basePrefix}${item.path}`, item.title, item.downloadName);
       return;
     }
     if (item.newTab) {
@@ -995,6 +1546,7 @@
 
   const openCmdPalette = () => {
     closeMenu();
+    closePdfViewer();
     closeCompetenceModal();
     closeLightbox();
     cmdLastFocus = document.activeElement;
@@ -1033,7 +1585,7 @@
     }
   });
 
-  /* Global Keyboard Shortcuts (Ctrl/Cmd + K and Escape) */
+  /* Global Keyboard Shortcuts (Ctrl/Cmd + K and prioritized Escape) */
   document.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
@@ -1046,10 +1598,17 @@
     }
 
     if (event.key !== "Escape") return;
-    closeCmdPalette();
-    closeMenu();
-    closeCompetenceModal();
-    closeLightbox();
+    if (!cmdPalette.hidden) {
+      closeCmdPalette();
+    } else if (!pdfViewerModal.hidden) {
+      closePdfViewer();
+    } else if (lightbox && lightbox.classList.contains("is-open")) {
+      closeLightbox();
+    } else if (competenceModal && !competenceModal.hidden) {
+      closeCompetenceModal();
+    } else {
+      closeMenu();
+    }
   });
 
   /* ------------------------------------------------------------------------
