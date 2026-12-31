@@ -169,7 +169,6 @@
       ".about-cta",
       ".prose-grid",
       ".section-heading",
-      ".photo-grid > *",
     ].join(",");
 
     const targets = Array.from(document.querySelectorAll(revealSelector)).filter(
@@ -292,7 +291,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     7. Infinite Photo Ribbon & Smooth Lightbox (photos.html / .photo-grid)
+     7. Infinite Photo Ribbon & Smooth Lightbox (photos.html)
      ------------------------------------------------------------------------ */
   const ribbonTrack = document.querySelector(".photo-ribbon-track");
   let ribbonClone = null;
@@ -311,7 +310,7 @@
 
   const galleryImages = Array.from(
     document.querySelectorAll(
-      ".photo-grid img, .photo-ribbon-group:not([aria-hidden='true']) img, [data-lightbox]"
+      ".photo-ribbon-group:not([aria-hidden='true']) img, [data-lightbox]"
     )
   );
 
