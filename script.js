@@ -3,7 +3,7 @@
 
   const THEME_KEY = "portfolio-theme";
   const THEME_COLORS = {
-    dark: "#0c0916",
+    dark: "#0c1411",
     light: "#f6f2ea",
   };
 
@@ -32,7 +32,7 @@
       btn.setAttribute("aria-pressed", String(isLight));
       btn.setAttribute(
         "aria-label",
-        isLight ? "Activer le thème sombre violet nuit" : "Activer le thème clair organique"
+        isLight ? "Activer le thème sombre forêt nocturne" : "Activer le thème clair organique"
       );
       btn.setAttribute(
         "title",
@@ -292,10 +292,27 @@
   });
 
   /* ------------------------------------------------------------------------
-     7. Smooth Photo Gallery Lightbox (photos.html / .photo-grid)
+     7. Infinite Photo Ribbon & Smooth Lightbox (photos.html / .photo-grid)
      ------------------------------------------------------------------------ */
+  const ribbonTrack = document.querySelector(".photo-ribbon-track");
+  let ribbonClone = null;
+
+  if (ribbonTrack) {
+    const primaryGroup = ribbonTrack.querySelector(".photo-ribbon-group");
+    if (primaryGroup && ribbonTrack.querySelectorAll(".photo-ribbon-group").length === 1) {
+      ribbonClone = primaryGroup.cloneNode(true);
+      ribbonClone.setAttribute("aria-hidden", "true");
+      ribbonClone.querySelectorAll("img").forEach((img) => {
+        img.setAttribute("tabindex", "-1");
+      });
+      ribbonTrack.appendChild(ribbonClone);
+    }
+  }
+
   const galleryImages = Array.from(
-    document.querySelectorAll(".photo-grid img, [data-lightbox]")
+    document.querySelectorAll(
+      ".photo-grid img, .photo-ribbon-group:not([aria-hidden='true']) img, [data-lightbox]"
+    )
   );
 
   let lightbox = null;
@@ -370,6 +387,13 @@
         }
       });
     });
+
+    // Make cloned marquee photos open the matching original slide in the lightbox
+    if (ribbonClone) {
+      ribbonClone.querySelectorAll("img").forEach((img, index) => {
+        img.addEventListener("click", () => openLightbox(index));
+      });
+    }
 
     btnClose.addEventListener("click", closeLightbox);
     btnPrev.addEventListener("click", () => showLightboxImage(lightboxIndex - 1));
