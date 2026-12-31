@@ -4,7 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0c1411">
-  <meta name="description" content="Compétences et projets de Timéa D'ambra.">
+  <meta name="description" content="Douze fiches de compétences techniques et quatre projets réalisés par Timéa D'ambra en BTS SIO SISR : réseaux, systèmes, cybersécurité et veille.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Timéa D'ambra — Portfolio">
+  <meta property="og:title" content="Compétences — Timéa D'ambra">
+  <meta property="og:description" content="Douze fiches de compétences techniques et quatre projets réalisés par Timéa D'ambra en BTS SIO SISR : réseaux, systèmes, cybersécurité et veille.">
+  <meta property="og:url" content="https://cypriencav.github.io/portfolio-timea/competences.html">
+  <meta property="og:image" content="https://cypriencav.github.io/portfolio-timea/hero-timea.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compétences — Timéa D'ambra">
+  <meta name="twitter:description" content="Douze fiches de compétences techniques et quatre projets réalisés par Timéa D'ambra en BTS SIO SISR : réseaux, systèmes, cybersécurité et veille.">
+  <meta name="twitter:image" content="https://cypriencav.github.io/portfolio-timea/hero-timea.jpeg">
   <title>Compétences — Timéa D'ambra</title>
   <script>(function(){try{var t=localStorage.getItem("portfolio-theme");document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
@@ -16,7 +27,7 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="index.html"><img class="brand-mark" src="ICONESITE.png" width="44" height="44" alt=""><span>Timéa D'ambra</span></a>
+    <a class="brand" href="index.html"><img class="brand-mark" src="ICONESITE.png" width="44" height="44" decoding="async" alt=""><span>Timéa D'ambra</span></a>
     <nav id="site-nav" class="site-nav" aria-label="Navigation principale">
       <a href="index.html">Accueil</a>
       <a href="bts-sio.html">BTS SIO</a>
@@ -26,6 +37,11 @@
       <a class="nav-contact" href="contact.html">Contact <span>↗</span></a>
     </nav>
     <div class="header-controls">
+      <button class="cmd-trigger" type="button" aria-label="Recherche rapide (Ctrl + K)" title="Recherche rapide (Ctrl + K)" aria-haspopup="dialog" aria-controls="cmd-palette">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+        <span class="cmd-trigger-label">Rechercher</span>
+        <kbd>Ctrl K</kbd>
+      </button>
       <button class="theme-toggle" type="button" aria-label="Activer le thème clair organique" aria-pressed="false" title="Changer de thème">
         <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6"></path></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.4A8.5 8.5 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6Z"></path></svg>
@@ -50,19 +66,27 @@
         <p>La structure est prête pour recevoir les douze fiches définitives. Les contenus actuels servent de repères et pourront être remplacés par les documents fournis.</p>
       </div>
 
+      <div class="competence-filters" role="group" aria-label="Filtrer les fiches de compétences par domaine">
+        <button class="filter-pill is-active" type="button" data-filter="all" aria-pressed="true">Tout <span class="filter-count">12</span></button>
+        <button class="filter-pill" type="button" data-filter="systemes" aria-pressed="false">Systèmes <span class="filter-count">5</span></button>
+        <button class="filter-pill" type="button" data-filter="reseaux-securite" aria-pressed="false">Réseaux &amp; Sécurité <span class="filter-count">4</span></button>
+        <button class="filter-pill" type="button" data-filter="gestion-veille" aria-pressed="false">Gestion &amp; Veille <span class="filter-count">3</span></button>
+        <span class="filter-status" aria-live="polite">12 fiches affichées</span>
+      </div>
+
       <div class="competence-grid">
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Réseaux" data-detail-category="Fiche 01" data-detail="Adressage IP, topologies, routage et protocoles essentiels. Ajoutez ici la situation, les outils utilisés et les preuves de réalisation."><span class="skill-number">01</span><h3>Réseaux</h3><p>Comprendre les topologies, l’adressage IP et les protocoles essentiels.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Configuration Cisco" data-detail-category="Fiche 02" data-detail="Configuration de routeurs, switches et VLAN dans Packet Tracer. Cette zone accueillera la fiche complète et ses captures."><span class="skill-number">02</span><h3>Configuration Cisco</h3><p>Configurer des routeurs, des switches et des VLAN dans Packet Tracer.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Linux / Shell" data-detail-category="Fiche 03" data-detail="Administration d’un environnement Linux et automatisation de tâches simples. Le contenu détaillé sera ajouté avec la fiche correspondante."><span class="skill-number">03</span><h3>Linux / Shell</h3><p>Administrer un environnement Linux et automatiser des tâches simples.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Windows Server" data-detail-category="Fiche 04" data-detail="Découverte des services et de la gestion d’un environnement serveur Windows."><span class="skill-number">04</span><h3>Windows Server</h3><p>Découvrir les services et la gestion d’un environnement serveur Windows.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Cybersécurité" data-detail-category="Fiche 05" data-detail="Principes de sécurisation des accès et des infrastructures. La fiche finale pourra présenter la démarche, les outils et les résultats."><span class="skill-number">05</span><h3>Cybersécurité</h3><p>Appliquer les principes de sécurisation des accès et des infrastructures.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Virtualisation" data-detail-category="Fiche 06" data-detail="Création et utilisation de machines virtuelles avec VirtualBox et autres outils."><span class="skill-number">06</span><h3>Virtualisation</h3><p>Créer et utiliser des machines virtuelles avec VirtualBox et autres outils.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Services réseau" data-detail-category="Fiche 07" data-detail="Découverte de DNS, DHCP, FTP, serveurs web et bases de données."><span class="skill-number">07</span><h3>Services réseau</h3><p>Découvrir DNS, DHCP, FTP, serveurs web et bases de données.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Support utilisateur" data-detail-category="Fiche 08" data-detail="Diagnostiquer un incident, expliquer une solution et documenter une intervention."><span class="skill-number">08</span><h3>Support utilisateur</h3><p>Diagnostiquer un incident, expliquer une solution et documenter une intervention.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Bases de données" data-detail-category="Fiche 09" data-detail="Conception de données relationnelles et écriture de requêtes SQL."><span class="skill-number">09</span><h3>Bases de données</h3><p>Concevoir des données relationnelles et écrire des requêtes SQL.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Développement" data-detail-category="Fiche 10" data-detail="Utilisation de HTML, CSS, scripts Bash ou Python pour répondre à un besoin."><span class="skill-number">10</span><h3>Développement</h3><p>Utiliser HTML, CSS, scripts Bash ou Python pour répondre à un besoin.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Veille technologique" data-detail-category="Fiche 11" data-detail="Rechercher, vérifier et synthétiser des informations sur un sujet technique."><span class="skill-number">11</span><h3>Veille technologique</h3><p>Rechercher, vérifier et synthétiser des informations sur un sujet technique.</p><span class="skill-arrow">↗</span></button>
-        <button class="competence-card interactive-card" type="button" data-detail-trigger data-detail-title="Documentation" data-detail-category="Fiche 12" data-detail="Présenter clairement une démarche, un résultat et les ressources utilisées."><span class="skill-number">12</span><h3>Documentation</h3><p>Présenter clairement une démarche, un résultat et les ressources utilisées.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="01" data-category="reseaux-securite" data-detail-trigger data-detail-title="Réseaux" data-detail-category="Fiche 01" data-detail="Adressage IP, topologies, routage et protocoles essentiels. Ajoutez ici la situation, les outils utilisés et les preuves de réalisation."><span class="skill-number">01</span><h3>Réseaux</h3><p>Comprendre les topologies, l’adressage IP et les protocoles essentiels.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="02" data-category="reseaux-securite" data-detail-trigger data-detail-title="Configuration Cisco" data-detail-category="Fiche 02" data-detail="Configuration de routeurs, switches et VLAN dans Packet Tracer. Cette zone accueillera la fiche complète et ses captures."><span class="skill-number">02</span><h3>Configuration Cisco</h3><p>Configurer des routeurs, des switches et des VLAN dans Packet Tracer.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="03" data-category="systemes" data-detail-trigger data-detail-title="Linux / Shell" data-detail-category="Fiche 03" data-detail="Administration d’un environnement Linux et automatisation de tâches simples. Le contenu détaillé sera ajouté avec la fiche correspondante."><span class="skill-number">03</span><h3>Linux / Shell</h3><p>Administrer un environnement Linux et automatiser des tâches simples.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="04" data-category="systemes" data-detail-trigger data-detail-title="Windows Server" data-detail-category="Fiche 04" data-detail="Découverte des services et de la gestion d’un environnement serveur Windows."><span class="skill-number">04</span><h3>Windows Server</h3><p>Découvrir les services et la gestion d’un environnement serveur Windows.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="05" data-category="reseaux-securite" data-detail-trigger data-detail-title="Cybersécurité" data-detail-category="Fiche 05" data-detail="Principes de sécurisation des accès et des infrastructures. La fiche finale pourra présenter la démarche, les outils et les résultats."><span class="skill-number">05</span><h3>Cybersécurité</h3><p>Appliquer les principes de sécurisation des accès et des infrastructures.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="06" data-category="systemes" data-detail-trigger data-detail-title="Virtualisation" data-detail-category="Fiche 06" data-detail="Création et utilisation de machines virtuelles avec VirtualBox et autres outils."><span class="skill-number">06</span><h3>Virtualisation</h3><p>Créer et utiliser des machines virtuelles avec VirtualBox et autres outils.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="07" data-category="reseaux-securite" data-detail-trigger data-detail-title="Services réseau" data-detail-category="Fiche 07" data-detail="Découverte de DNS, DHCP, FTP, serveurs web et bases de données."><span class="skill-number">07</span><h3>Services réseau</h3><p>Découvrir DNS, DHCP, FTP, serveurs web et bases de données.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="08" data-category="gestion-veille" data-detail-trigger data-detail-title="Support utilisateur" data-detail-category="Fiche 08" data-detail="Diagnostiquer un incident, expliquer une solution et documenter une intervention."><span class="skill-number">08</span><h3>Support utilisateur</h3><p>Diagnostiquer un incident, expliquer une solution et documenter une intervention.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="09" data-category="systemes" data-detail-trigger data-detail-title="Bases de données" data-detail-category="Fiche 09" data-detail="Conception de données relationnelles et écriture de requêtes SQL."><span class="skill-number">09</span><h3>Bases de données</h3><p>Concevoir des données relationnelles et écrire des requêtes SQL.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="10" data-category="systemes" data-detail-trigger data-detail-title="Développement" data-detail-category="Fiche 10" data-detail="Utilisation de HTML, CSS, scripts Bash ou Python pour répondre à un besoin."><span class="skill-number">10</span><h3>Développement</h3><p>Utiliser HTML, CSS, scripts Bash ou Python pour répondre à un besoin.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="11" data-category="gestion-veille" data-detail-trigger data-detail-title="Veille technologique" data-detail-category="Fiche 11" data-detail="Rechercher, vérifier et synthétiser des informations sur un sujet technique."><span class="skill-number">11</span><h3>Veille technologique</h3><p>Rechercher, vérifier et synthétiser des informations sur un sujet technique.</p><span class="skill-arrow">↗</span></button>
+        <button class="competence-card interactive-card" type="button" data-fiche="12" data-category="gestion-veille" data-detail-trigger data-detail-title="Documentation" data-detail-category="Fiche 12" data-detail="Présenter clairement une démarche, un résultat et les ressources utilisées."><span class="skill-number">12</span><h3>Documentation</h3><p>Présenter clairement une démarche, un résultat et les ressources utilisées.</p><span class="skill-arrow">↗</span></button>
       </div>
 
     </section>
@@ -112,7 +136,7 @@
 
   <footer class="site-footer section-shell">
     <div><strong>Timéa D'ambra</strong><span>Étudiante en BTS SIO · Grenoble</span></div>
-    <div class="footer-links"><a class="nav-contact" href="contact.html">Contact <span>↗</span></a><span>© 2026</span></div>
+    <div class="footer-links"><a href="https://linkedin.com/in/timéa-d-ambra-3333333b" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/timj_photographyz/" target="_blank" rel="noopener">Instagram</a><a class="nav-contact" href="contact.html">Contact <span>↗</span></a><span>© 2026</span></div>
   </footer>
   <script src="script.js"></script>
 </body>
