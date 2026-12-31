@@ -4,7 +4,7 @@
   const THEME_KEY = "portfolio-theme";
   const THEME_COLORS = {
     dark: "#0c1411",
-    light: "#f6f2ea",
+    light: "#dfe3d8",
   };
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

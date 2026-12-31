@@ -113,63 +113,64 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Organic Ivory & Sand Canvas */
-  --bg: #f6f2ea;
-  --bg-deep: #ebe4d8;
-  --bg-elevated: #faf7f1;
-  --surface: rgba(253, 251, 247, 0.88);
-  --surface-hover: #ffffff;
-  --surface-solid: #fdfbf7;
-  --surface-featured: linear-gradient(145deg, #152b22 0%, #1e3d31 60%, #2e291d 100%);
-  --surface-hero-panel: linear-gradient(145deg, #162c24 0%, #204033 58%, #34291b 100%);
-  --surface-banner: linear-gradient(130deg, #142a21 0%, #1e3e31 58%, #382c1c 100%);
+  /* Sous-Bois & Pierre Canvas (mineral sage linen + alternating moss stone) */
+  --bg: #dfe3d8;
+  --bg-alt: #d5dcd0;
+  --bg-deep: #cbd3c6;
+  --bg-elevated: #e8ece3;
+  --surface: rgba(245, 246, 240, 0.82);
+  --surface-hover: rgba(250, 251, 246, 0.96);
+  --surface-solid: #f3f5ee;
+  --surface-featured: linear-gradient(145deg, #142c23 0%, #1c3a2f 62%, #2f261b 100%);
+  --surface-hero-panel: linear-gradient(145deg, #142c23 0%, #1b382d 58%, #31271a 100%);
+  --surface-banner: linear-gradient(130deg, #142c23 0%, #1d3c30 56%, #34291b 100%);
 
-  /* Crisp Ink */
-  --ink: #16201c;
-  --muted: #4e5f57;
-  --line: rgba(22, 32, 28, 0.10);
-  --line-strong: rgba(22, 32, 28, 0.18);
-  --inset-light: rgba(255, 255, 255, 0.85);
+  /* Forest Ink & Crisp Hairlines */
+  --ink: #0f1d17;
+  --muted: #32453c;
+  --line: rgba(20, 56, 43, 0.18);
+  --line-strong: rgba(20, 56, 43, 0.28);
+  --inset-light: rgba(255, 255, 252, 0.72);
 
-  /* Accents: Deep Forest + Warm Amber/Copper */
-  --accent: #1f5c45;
-  --accent-bright: #164634;
-  --accent-soft: rgba(31, 92, 69, 0.09);
-  --accent-border: rgba(31, 92, 69, 0.28);
-  --accent-ink: #f8f5ef;
+  /* Sustained Accents: Deep Forest + Terracotta Amber */
+  --accent: #154c38;
+  --accent-bright: #0f3b2b;
+  --accent-soft: rgba(21, 76, 56, 0.11);
+  --accent-border: rgba(21, 76, 56, 0.34);
+  --accent-ink: #f4f1ea;
 
-  --sage: #1f5c45;
-  --sage-soft: rgba(31, 92, 69, 0.10);
-  --sage-border: rgba(31, 92, 69, 0.28);
+  --sage: #154c38;
+  --sage-soft: rgba(21, 76, 56, 0.12);
+  --sage-border: rgba(21, 76, 56, 0.34);
 
-  --amber: #b87434;
-  --amber-soft: rgba(184, 116, 52, 0.12);
-  --amber-border: rgba(184, 116, 52, 0.34);
+  --amber: #96501c;
+  --amber-soft: rgba(201, 123, 50, 0.16);
+  --amber-border: rgba(168, 93, 36, 0.42);
 
-  /* On-Dark Panel Tokens stay cream on deep organic contrast panels */
-  --panel-ink: #faf6ef;
-  --panel-muted: rgba(250, 246, 239, 0.82);
-  --panel-line: rgba(250, 246, 239, 0.22);
-  --panel-input-bg: rgba(8, 15, 12, 0.32);
+  /* On-Dark Panel Tokens stay warm cream on #142c23 focal blocks */
+  --panel-ink: #f4f1ea;
+  --panel-muted: #d8dfd9;
+  --panel-line: rgba(244, 241, 234, 0.22);
+  --panel-input-bg: rgba(8, 18, 14, 0.38);
 
-  /* Navbar */
-  --nav-bg: rgba(246, 242, 234, 0.72);
-  --nav-bg-scrolled: rgba(253, 251, 247, 0.94);
-  --nav-drawer-bg: #fdfbf7;
+  /* Floating Tinted Navbar */
+  --nav-bg: rgba(223, 227, 216, 0.78);
+  --nav-bg-scrolled: rgba(243, 245, 238, 0.94);
+  --nav-drawer-bg: #eef0e8;
 
-  /* Soft Natural Elevation */
-  --shadow-sm: 0 6px 20px rgba(18, 30, 24, 0.06);
-  --shadow-md: 0 18px 44px rgba(18, 30, 24, 0.09);
-  --shadow-lg: 0 28px 68px rgba(18, 30, 24, 0.13);
-  --spotlight-primary: rgba(31, 92, 69, 0.09);
-  --spotlight-secondary: rgba(184, 116, 52, 0.09);
-  --mesh-a: rgba(184, 116, 52, 0.13);
-  --mesh-b: rgba(31, 92, 69, 0.12);
-  --mesh-c: rgba(218, 168, 106, 0.16);
-  --grain-opacity: 0.032;
+  /* Forest-Tinted Shadows & Perceptible Atmosphere */
+  --shadow-sm: 0 6px 20px rgba(15, 34, 26, 0.09);
+  --shadow-md: 0 18px 42px rgba(15, 34, 26, 0.13);
+  --shadow-lg: 0 28px 66px rgba(15, 34, 26, 0.18);
+  --spotlight-primary: rgba(201, 123, 50, 0.16);
+  --spotlight-secondary: rgba(21, 76, 56, 0.14);
+  --mesh-a: rgba(201, 123, 50, 0.24);
+  --mesh-b: rgba(21, 76, 56, 0.22);
+  --mesh-c: rgba(168, 93, 36, 0.17);
+  --grain-opacity: 0.056;
 
   /* Brand Icon Treatment */
-  --brand-filter: brightness(0) saturate(100%) invert(17%) sepia(24%) saturate(780%) hue-rotate(108deg) brightness(88%) contrast(94%);
+  --brand-filter: brightness(0) saturate(100%) invert(14%) sepia(26%) saturate(850%) hue-rotate(110deg) brightness(86%) contrast(96%);
 }
 
 /* --------------------------------------------------------------------------
@@ -1641,15 +1642,40 @@ h3 {
 
 [data-theme="light"] .bts-hero-panel {
   background:
-    radial-gradient(circle at 86% 14%, rgba(184, 116, 52, 0.12), transparent 52%),
-    radial-gradient(circle at 12% 90%, rgba(31, 92, 69, 0.09), transparent 54%),
-    linear-gradient(155deg, #fdfbf7 0%, #f4efe5 100%);
-  border-color: rgba(22, 32, 28, 0.13);
+    radial-gradient(circle at 86% 14%, rgba(201, 123, 50, 0.22), transparent 52%),
+    radial-gradient(circle at 12% 90%, rgba(111, 212, 164, 0.16), transparent 54%),
+    linear-gradient(150deg, #142c23 0%, #1a372c 62%, #24241a 100%);
+  border-color: rgba(244, 241, 234, 0.22);
+  color: var(--panel-ink);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 [data-theme="light"] .bts-hero-panel::before {
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%231f5c45' stroke-width='0.9'%3E%3Cpath d='M36 92L126 54L224 108L318 68'/%3E%3Cpath d='M126 54L154 176L262 214L318 68'/%3E%3Cpath d='M36 92L88 226L154 176L224 108'/%3E%3Cpath d='M88 226L182 308L262 214L332 286'/%3E%3Cpath d='M182 308L154 176' stroke-dasharray='3 4'/%3E%3C/g%3E%3Cg fill='%231f5c45'%3E%3Ccircle cx='36' cy='92' r='3'/%3E%3Ccircle cx='126' cy='54' r='3.5'/%3E%3Ccircle cx='224' cy='108' r='3'/%3E%3Ccircle cx='318' cy='68' r='4'/%3E%3Ccircle cx='154' cy='176' r='4'/%3E%3Ccircle cx='88' cy='226' r='3'/%3E%3Ccircle cx='262' cy='214' r='3.5'/%3E%3Ccircle cx='182' cy='308' r='3'/%3E%3Ccircle cx='332' cy='286' r='2.5'/%3E%3C/g%3E%3Ccircle cx='318' cy='68' r='10' stroke='%23b87434' stroke-width='0.9'/%3E%3Ccircle cx='154' cy='176' r='12' stroke='%23b87434' stroke-width='0.9'/%3E%3C/svg%3E");
+  opacity: 0.20;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cg stroke='%2389dab2' stroke-width='0.9'%3E%3Cpath d='M36 92L126 54L224 108L318 68'/%3E%3Cpath d='M126 54L154 176L262 214L318 68'/%3E%3Cpath d='M36 92L88 226L154 176L224 108'/%3E%3Cpath d='M88 226L182 308L262 214L332 286'/%3E%3Cpath d='M182 308L154 176' stroke-dasharray='3 4'/%3E%3C/g%3E%3Cg fill='%2389dab2'%3E%3Ccircle cx='36' cy='92' r='3'/%3E%3Ccircle cx='126' cy='54' r='3.5'/%3E%3Ccircle cx='224' cy='108' r='3'/%3E%3Ccircle cx='318' cy='68' r='4'/%3E%3Ccircle cx='154' cy='176' r='4'/%3E%3Ccircle cx='88' cy='226' r='3'/%3E%3Ccircle cx='262' cy='214' r='3.5'/%3E%3Ccircle cx='182' cy='308' r='3'/%3E%3Ccircle cx='332' cy='286' r='2.5'/%3E%3C/g%3E%3Ccircle cx='318' cy='68' r='10' stroke='%23f0be74' stroke-width='0.9'/%3E%3Ccircle cx='154' cy='176' r='12' stroke='%23f0be74' stroke-width='0.9'/%3E%3C/svg%3E");
+}
+
+[data-theme="light"] .bts-hero-panel .bts-panel-label {
+  border-color: rgba(137, 218, 178, 0.40);
+  background: rgba(137, 218, 178, 0.14);
+  color: #a6ebd0;
+}
+
+[data-theme="light"] .bts-hero-panel .bts-panel-label::before {
+  background: #f0be74;
+}
+
+[data-theme="light"] .bts-hero-panel strong {
+  color: #f4f1ea;
+}
+
+[data-theme="light"] .bts-hero-panel > span:not(.bts-panel-label),
+[data-theme="light"] .bts-hero-panel small {
+  color: #d8dfd9;
+}
+
+[data-theme="light"] .bts-hero-panel .bts-panel-line {
+  background: linear-gradient(90deg, rgba(137, 218, 178, 0.45), rgba(240, 190, 116, 0.45), transparent);
 }
 
 .bts-hero-panel > * {
@@ -2487,28 +2513,86 @@ body.modal-open {
   font-family: var(--font-mono);
 }
 
+/* Light-mode Sous-Bois & Pierre: subtle alternating moss-stone bands & crisp badges */
+[data-theme="light"] .intro-grid,
+[data-theme="light"] .projects-section,
+[data-theme="light"] .projects-content,
+[data-theme="light"] .contact-details,
+[data-theme="light"] .bts-section:nth-of-type(even) {
+  position: relative;
+}
+
+[data-theme="light"] .intro-grid::before,
+[data-theme="light"] .projects-section::before,
+[data-theme="light"] .projects-content::before,
+[data-theme="light"] .contact-details::before,
+[data-theme="light"] .bts-section:nth-of-type(even)::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: var(--bg-alt);
+  border-block: 1px solid rgba(20, 56, 43, 0.08);
+  pointer-events: none;
+}
+
+[data-theme="light"] .eyebrow {
+  background: rgba(245, 246, 240, 0.76);
+  border-color: rgba(21, 76, 56, 0.34);
+  box-shadow: 0 2px 10px rgba(15, 34, 26, 0.06);
+}
+
+[data-theme="light"] .project-type {
+  background: rgba(245, 246, 240, 0.88);
+  border-color: rgba(20, 56, 43, 0.22);
+  color: var(--muted);
+}
+
+[data-theme="light"] .site-header {
+  border-color: rgba(20, 56, 43, 0.20);
+  box-shadow: 0 10px 28px rgba(15, 34, 26, 0.10), inset 0 1px 0 rgba(255, 255, 252, 0.78);
+}
+
+[data-theme="light"] .hero-photo-frame {
+  box-shadow: var(--shadow-lg), 0 0 0 6px rgba(245, 246, 240, 0.65);
+}
+
 /* --------------------------------------------------------------------------
    17. Modernized Photo Gallery, Infinite Organic Ribbon & Lightbox (photos.html)
    -------------------------------------------------------------------------- */
 .photo-ribbon-section {
   position: relative;
-  padding: 58px 0 36px;
+  display: block;
+  width: 100%;
+  min-height: 360px;
+  padding: 28px 0 36px;
+  margin: 24px 0;
   overflow: hidden;
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line);
+  opacity: 1;
+  visibility: visible;
+}
+
+[data-theme="light"] .photo-ribbon-section {
+  background: var(--bg-alt);
 }
 
 .photo-ribbon {
   position: relative;
+  display: block;
   width: 100%;
+  min-height: 320px;
   overflow: hidden;
-  padding: 38px 0 46px;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  padding: 40px 0 46px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
 }
 
 .photo-ribbon-track {
   display: flex;
   width: max-content;
+  min-height: 295px;
+  align-items: center;
   will-change: transform;
   animation: ribbon-marquee 42s linear infinite;
 }
